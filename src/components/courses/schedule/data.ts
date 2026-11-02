@@ -491,7 +491,7 @@ export const TRACKS: Track[] = [
     tabLabel: '週二・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Salsa LV1' },
-      { time: '20:30–21:30', title: 'Bachata influence 練習' },
+      { time: '20:30–21:30', title: 'Bachata influence 練習', note: '需和 Sean 詢問' },
     ],
     datesTitle: '場次',
     // 11/24 這一場不在 24steps，卡片下方的地址只顯示 track 的固定場地，所以這裡一定要寫
