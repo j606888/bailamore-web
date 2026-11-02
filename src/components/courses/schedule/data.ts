@@ -232,37 +232,27 @@ export const MONTHS: MonthConfig[] = [
     month: 11,
     titleEn: 'NOVEMBER',
     titleZh: '十一月',
+    // 高雄週二 11 月人數不足暫停（Salsa LV1・Kizomba LV1 暫定 12/1 開課），月曆上不出現
     highlights: {
-      3: [
-        { theme: 'tainanTue', trackId: 'tainan-tue' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
-      ],
+      3: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
+      // 11/5 高雄是 Bachata 體驗課（深一階），11/12 起才是 Bachata LV1
       5: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
-        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
+        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu', cellBg: 'bg-[#3f6fb8]' },
       ],
       // 亡靈節 Party 在台南；地點、時間、報名確定後再加進 EVENTS
       7: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       8: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
-      10: [
-        { theme: 'tainanTue', trackId: 'tainan-tue' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
-      ],
+      10: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       12: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
       ],
       15: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
-      17: [
-        { theme: 'tainanTue', trackId: 'tainan-tue' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
-      ],
+      17: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       // 11/19 台南週四停課（TSC festival），只有高雄
       19: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
-      24: [
-        { theme: 'tainanTue', trackId: 'tainan-tue' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
-      ],
+      24: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       26: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
@@ -278,11 +268,10 @@ export const MONTHS: MonthConfig[] = [
       { theme: 'tainanThu', title: '週四', desc: 'Salsa 1-2' },
       { theme: 'tainanSun', title: '週日', desc: 'Body Movement・單人 Salsa' },
       { theme: 'party', title: '11/7（六）', desc: '亡靈節 Party', citySlug: 'tainan' },
-      { theme: 'kaohsiungTue', title: '週二・24steps', desc: 'Salsa LV1・Kizomba LV1' },
       {
         theme: 'kaohsiungThu',
         title: '週四・Social hub',
-        desc: 'Bachata LV1・Bachata training・mini social',
+        desc: 'Bachata 體驗課・Bachata LV1・Bachata training・mini social',
       },
     ],
   },
@@ -407,22 +396,16 @@ export const TRACKS: Track[] = [
     cityZh: '高雄教室',
     sessionLabelEn: 'TUESDAY',
     dayZh: '週二',
-    badge: 'NEW 10/27 開課',
-    badgeNote: '10/27 Salsa LV1 新開＋Kizomba 體驗課，11 月起每週二 Salsa LV1・Kizomba LV1',
+    badge: 'Salsa LV1・Kizomba LV1 暫定 12/1 開課',
+    badgeNote: '11 月人數未達開班門檻暫停一個月，Salsa LV1 與 Kizomba LV1 暫定 12/1 起每週二開課',
     tabLabel: '週二・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Salsa LV1' },
       { time: '20:30–21:30', title: 'Kizomba LV1' },
     ],
     datesTitle: '場次',
-    datesNote: '10/27 的 Kizomba 是體驗課',
-    dates: [
-      { label: '10/27', note: '開課・Kizomba 體驗' },
-      { label: '11/3' },
-      { label: '11/10' },
-      { label: '11/17' },
-      { label: '11/24' },
-    ],
+    datesNote: '11 月暫停・12/1 為暫定日期，確定後公告',
+    dates: [{ label: '12/1', note: '暫定開課', upcoming: true }],
     walkIn: true,
     venueSlug: 'kaohsiung-24steps',
     pricePlanId: 'card-plan',
@@ -435,8 +418,8 @@ export const TRACKS: Track[] = [
     cityZh: '高雄教室',
     sessionLabelEn: 'THURSDAY',
     dayZh: '週四',
-    badge: 'NEW Bachata LV1 11/5 開課',
-    badgeNote: '10/22 先上 Bachata 體驗課，10/29 停課一次，11/5 起每週四 Bachata LV1，課後接 Bachata training 與 mini social',
+    badge: 'NEW Bachata LV1 11/12 開課',
+    badgeNote: '11/5 先上 Bachata 體驗課，11/12 起每週四 Bachata LV1，課後接 Bachata training 與 mini social',
     tabLabel: '週四・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Bachata LV1' },
@@ -444,11 +427,10 @@ export const TRACKS: Track[] = [
       { time: '21:30–23:00', title: 'mini social' },
     ],
     datesTitle: '場次',
-    // 10/22 這一場不在 Social hub，卡片下方的地址只顯示 track 的固定場地，所以這裡一定要寫
-    datesNote: '★ 10/22 改在 24steps 上課（當晚沒有 mini social）・10/29 停課',
+    datesNote: '11/5 是 Bachata 體驗課，11/12 起 LV1',
     dates: [
-      { label: '10/22', note: '體驗課★24steps' },
-      { label: '11/5', note: 'LV1 開課' },
+      { label: '11/5', note: '體驗課' },
+      { label: '11/12', note: 'LV1 開課' },
       { label: '11/12' },
       { label: '11/19' },
       { label: '11/26' },
@@ -477,7 +459,7 @@ export interface UpcomingTrack {
   bannerText: string; // 首頁公告條的一行字
 }
 
-// 高雄週二已於 10/27 正式開課（見 TRACKS 的 kaohsiung-tue），目前沒有籌備中的課程。
+// 高雄週二 11 月暫停、暫定 12/1 開課，仍放在 TRACKS（kaohsiung-tue，場次標 upcoming）；目前沒有籌備中的課程。
 export const UPCOMING_TRACKS: UpcomingTrack[] = [];
 
 /** 取得某間教室的所有課程 track。 */
