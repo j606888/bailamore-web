@@ -431,7 +431,6 @@ export const TRACKS: Track[] = [
     dates: [
       { label: '11/5', note: '體驗課' },
       { label: '11/12', note: 'LV1 開課' },
-      { label: '11/12' },
       { label: '11/19' },
       { label: '11/26' },
     ],
