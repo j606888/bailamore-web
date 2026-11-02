@@ -61,7 +61,7 @@ export interface Track {
   cityZh: string; // '台南教室'
   sessionLabelEn: string; // 'SUNDAY' （圓章顯示 SUNDAY / SESSIONS）
   dayZh: string; // '週日'
-  dance: string; // 卡片上的大粗體舞種字：'Bachata'、'Salsa & Kizomba'（這張卡的主角）
+  dance: string; // 卡片上的大粗體舞種字：'Bachata'、'Salsa & Bachata'（這張卡的主角）
   danceNote: string; // 舞種下方一行：'Lv2・Lv1 新手班'（前面自動加「每週二・」）
   calendarLabel: string; // 月曆格子裡的小字：'Bachata'；兩種舞用「・」隔開（'Body・Salsa'），格子裡會斷成兩行
   tabLabel: string; // 課表 tab 上的短標籤，例如 '週日・台南'（與 PRICE_PLANS 的 chip 用字一致）
@@ -483,15 +483,15 @@ export const TRACKS: Track[] = [
     cityZh: '高雄教室',
     sessionLabelEn: 'TUESDAY',
     dayZh: '週二',
-    badge: 'Salsa LV1・Kizomba LV1 暫定 12/1 開課',
+    badge: 'Salsa LV1 暫定 12/1 開課',
     badgeNote: '11 月先上兩場 Salsa 體驗課：11/10 在 24steps、11/24 在 Social hub',
-    dance: 'Salsa & Kizomba',
-    danceNote: 'Salsa LV1・Kizomba LV1',
-    calendarLabel: 'Salsa・Kizomba',
+    dance: 'Salsa & Bachata',
+    danceNote: 'Salsa LV1・Bachata influence 練習',
+    calendarLabel: 'Salsa・Bachata',
     tabLabel: '週二・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Salsa LV1' },
-      { time: '20:30–21:30', title: 'Kizomba LV1' },
+      { time: '20:30–21:30', title: 'Bachata influence 練習' },
     ],
     datesTitle: '場次',
     // 11/24 這一場不在 24steps，卡片下方的地址只顯示 track 的固定場地，所以這裡一定要寫
@@ -985,7 +985,7 @@ export const PRICE_PLANS: PricePlan[] = [
           { name: 'Body Movement', theme: 'tainanSun' },
           { name: '單人 Salsa', theme: 'tainanSun' },
           { name: 'Salsa LV1', theme: 'kaohsiungTue' },
-          { name: 'Kizomba LV1', theme: 'kaohsiungTue' },
+          { name: 'Bachata influence 練習', theme: 'kaohsiungTue' },
           { name: 'Bachata LV1', theme: 'kaohsiungThu' },
           { name: 'Bachata training', theme: 'kaohsiungThu' },
         ],

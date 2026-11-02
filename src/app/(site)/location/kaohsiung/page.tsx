@@ -14,12 +14,12 @@ const tracks = getTracksByCity('kaohsiung');
 export const metadata: Metadata = {
   title: '高雄 Bachata 課程・拉丁社交舞教室',
   description:
-    'Baila’more 高雄教室每週二在新興區的 24steps 開 Salsa、Kizomba，每週四在三民區大昌二路的 Social hub 開 Bachata。零基礎可上、不需自備舞伴，週四課後還有 mini social 可以練習。台南、高雄共用同一張課卡。',
+    'Baila’more 高雄教室每週二在新興區的 24steps 開 Salsa 與 Bachata influence 練習，每週四在三民區大昌二路的 Social hub 開 Bachata。零基礎可上、不需自備舞伴，週四課後還有 mini social 可以練習。台南、高雄共用同一張課卡。',
   alternates: { canonical: '/location/kaohsiung' },
   openGraph: {
     title: "高雄 Bachata 課程・拉丁社交舞教室 | Baila'more",
     description:
-      '高雄每週二（新興區 24steps）Salsa / Kizomba、每週四（三民區 Social hub）Bachata 雙人舞課程。零基礎、無舞伴都可以報名。',
+      '高雄每週二（新興區 24steps）Salsa / Bachata influence 練習、每週四（三民區 Social hub）Bachata 雙人舞課程。零基礎、無舞伴都可以報名。',
     url: '/location/kaohsiung',
     images: [
       {
@@ -50,8 +50,8 @@ export default function KaohsiungLocationPage() {
         tracks={tracks}
         eyebrow="高雄據點・24steps・Social hub"
         title="高雄拉丁舞課程"
-        subtitle="每週二 Salsa & Kizomba・每週四 Bachata"
-        intro="Baila’more 高雄有兩間教室：每週二晚上在新興區的 24steps 上 Salsa 與 Kizomba，每週四晚上在三民區的 Social hub 上 Bachata。零基礎、沒有舞伴都可以直接來上課。"
+        subtitle="每週二 Salsa & Bachata influence・每週四 Bachata"
+        intro="Baila’more 高雄有兩間教室：每週二晚上在新興區的 24steps 上 Salsa 與 Bachata influence 練習，每週四晚上在三民區的 Social hub 上 Bachata。零基礎、沒有舞伴都可以直接來上課。"
         photo={{
           src: '/images/kaohsiung.jpg',
           alt: 'Baila’more 高雄教室 Social hub 的木地板舞蹈教室',
