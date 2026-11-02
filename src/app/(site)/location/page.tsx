@@ -46,7 +46,7 @@ export default function LocationPage() {
 function VenueCard({ venue }: { venue: Venue }) {
   const tracks = getTracksByVenue(venue.slug);
   const days = tracks.map((t) => `每${t.dayZh}`).join('、');
-  const courses = [...new Set(tracks.flatMap((t) => t.slots.map((s) => s.title)))];
+  const courses = [...new Set(tracks.flatMap((t) => t.slots.filter((s) => !s.practice).map((s) => s.title)))];
 
   return (
     <Link

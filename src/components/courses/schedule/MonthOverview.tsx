@@ -1,8 +1,19 @@
 'use client';
 
-import { THEMES, type MonthView } from './data';
+import { cn } from '@/lib/utils';
+import { THEMES, TRACKS, type LegendItem, type MonthView } from './data';
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+// 跟 IG 月課表圖同一套：深咖啡標題、週末紅字
+const INK = 'text-[#3a1d17]';
+const WEEKEND = 'text-[#c0574a]';
+
+/** 格子小字：預設用課卡的 calendarLabel，「・」斷成兩行 */
+function cellLines(label: string | undefined, trackId: string | undefined): string[] {
+  const text = label ?? TRACKS.find((t) => t.id === trackId)?.calendarLabel ?? '';
+  return text ? text.split('・') : [];
+}
 
 // 品牌抬頭（BAILA'MORE / 2026 SCHEDULE）不在這裡，它固定在 MonthCarousel 上方、不隨月份切換。
 // config 是已經依城市過濾過的 MonthView（見 data.ts 的 getMonthForCity），一天最多一個 highlight。
@@ -29,15 +40,10 @@ export default function MonthOverview({
   return (
     <section className="w-full">
       {/* 頁首 */}
-      <h2 className="flex items-end gap-2 font-poppins font-bold leading-none text-[#2d3a5e]">
+      <h2 className={cn('flex items-end gap-2 font-poppins font-black leading-none md:gap-4', INK)}>
         {/* clamp：NOVEMBER / SEPTEMBER 用固定 60px 在 390px 寬的手機會撐出水平捲動 */}
-        <span
-          className="text-[clamp(2.25rem,11.5vw,3.75rem)] md:text-7xl"
-          style={{ textShadow: '3px 3px 0 rgba(212,121,110,0.45)' }}
-        >
-          {titleEn}
-        </span>
-        <span className="pb-1 text-2xl md:text-3xl">{titleZh}</span>
+        <span className="text-[clamp(2.25rem,11.5vw,3.75rem)] md:text-7xl">{titleEn}</span>
+        <span className="pb-1 text-2xl md:text-4xl">{titleZh}</span>
       </h2>
 
       {/* 月曆 */}
@@ -48,9 +54,10 @@ export default function MonthOverview({
           {WEEKDAYS.map((w, i) => (
             <div
               key={w}
-              className={`pb-1 text-center text-sm font-semibold md:text-base ${
-                i === 0 ? 'text-[#d4796e]' : 'text-gray-400'
-              }`}
+              className={cn(
+                'pb-1 text-center text-sm font-bold md:text-base',
+                i === 0 || i === 6 ? WEEKEND : INK
+              )}
             >
               {w}
             </div>
@@ -59,29 +66,41 @@ export default function MonthOverview({
           {cells.map((day, idx) => {
             if (day === null) return <div key={`b-${idx}`} />;
             const hl = highlights[day];
-            if (!hl) {
+            const weekday = idx % 7;
+            const dayInk = weekday === 0 || weekday === 6 ? WEEKEND : INK;
+            if (!hl || hl.cancelled) {
               return (
                 <div
                   key={day}
-                  className="flex aspect-square items-center justify-center text-sm text-gray-400 md:text-base"
+                  className={cn(
+                    'flex aspect-square flex-col items-center justify-center font-poppins text-base font-bold leading-tight md:text-xl',
+                    dayInk
+                  )}
                 >
                   {day}
+                  {hl?.cancelled && (
+                    <span className="text-[10px] font-semibold text-gray-400 md:text-xs">停課</span>
+                  )}
                 </div>
               );
             }
             const theme = THEMES[hl.theme];
             const cellClass = `flex aspect-square flex-col items-center justify-center rounded-xl text-white shadow-sm ${hl.cellBg ?? theme.highlightCell}`;
+            // 每個上課日都標教什麼（課卡的 calendarLabel）；體驗課、PARTY 用 label 蓋掉
+            const lines = cellLines(hl.label, hl.trackId);
             const content = (
               <>
-                <span className="text-base font-bold leading-tight md:text-xl">
+                <span className="font-poppins text-base font-bold leading-tight md:text-xl">
                   {day}
                 </span>
-                {/* 課表已依城市切換，常態課不用再標城市；只有活動類（PARTY）或特殊場次（★）才有小字 */}
-                {hl.label && (
-                  <span className="text-center text-[10px] leading-tight md:text-xs">
-                    {hl.label}
+                {lines.map((line) => (
+                  <span
+                    key={line}
+                    className="text-center font-poppins text-[8px] font-bold leading-tight tracking-tight sm:text-[10px] md:text-xs"
+                  >
+                    {line}
                   </span>
-                )}
+                ))}
               </>
             );
             // 活動（派對等）沒有對應的 track 卡片，就不做成錨點連結
@@ -114,23 +133,38 @@ export default function MonthOverview({
         </div>
       </div>
 
-      {/* 圖例 */}
-      <div className="mt-5 flex flex-col gap-2.5">
-        {legend.map((item) => {
-          const theme = THEMES[item.theme];
-          return (
-            <div key={item.title} className="flex items-center gap-2.5">
-              <span
-                className={`h-3.5 w-3.5 flex-shrink-0 rounded-full ${theme.legendDot}`}
-              />
-              <p className="text-sm md:text-base">
-                <span className="font-bold text-gray-800">{item.title}</span>
-                <span className="ml-2 text-gray-500">{item.desc}</span>
-              </p>
-            </div>
-          );
-        })}
+      {/* 圖例：左欄固定課程、右欄活動（沒有活動就只有一欄） */}
+      <div
+        className={cn(
+          'mt-6 grid gap-6',
+          legend.some((item) => item.group === 'event') && 'md:grid-cols-[1.25fr_1fr]'
+        )}
+      >
+        <LegendColumn title="固定課程" items={legend.filter((item) => item.group !== 'event')} />
+        <LegendColumn title="活動" items={legend.filter((item) => item.group === 'event')} />
       </div>
     </section>
+  );
+}
+
+function LegendColumn({ title, items }: { title: string; items: LegendItem[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <p className="mb-3 text-sm font-bold tracking-widest text-[#8a7d79]">{title}</p>
+      <div className="flex flex-col gap-3">
+        {items.map((item) => (
+          <div key={item.title} className="flex gap-2.5">
+            <span
+              className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', THEMES[item.theme].legendDot)}
+            />
+            <div>
+              <p className={cn('font-black leading-snug md:text-lg', INK)}>{item.title}</p>
+              <p className="text-sm text-[#5f504b] md:text-base">{item.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

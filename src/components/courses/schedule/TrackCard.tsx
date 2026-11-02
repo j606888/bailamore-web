@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { getVenue, venuePath } from '@/data/venues';
 import { LINKS } from '@/constants/links';
 import EventCard from '@/components/enroll/EventCard';
+import BrandMark from '@/components/BrandMark';
 import {
   getOpenEvent,
   getSessionStatus,
@@ -78,6 +79,27 @@ export default function TrackCard({ track }: { track: Track }) {
         </div>
       </div>
 
+      {/* 舞種大字：這張卡的主角（跟 IG 月課表圖同一套） */}
+      <div className="relative mt-6 flex gap-3 md:mt-8 md:gap-4">
+        <span className={cn('w-1.5 shrink-0 rounded-full md:w-2', theme.accentBg)} aria-hidden />
+        <div className="min-w-0">
+          <p
+            className={cn(
+              'font-poppins font-black uppercase leading-[0.95]',
+              track.dance.includes('&')
+                ? 'text-[clamp(2.25rem,10vw,4rem)]'
+                : 'text-[clamp(2.5rem,13vw,5.5rem)]',
+              theme.accentText
+            )}
+          >
+            {track.dance}
+          </p>
+          <p className="mt-2 text-sm font-semibold text-[#4b4e66] md:text-base">
+            每{track.dayZh}・{track.danceNote}
+          </p>
+        </div>
+      </div>
+
       {/* NEW badge */}
       {track.badge && (
         <div className="relative mt-5 flex flex-wrap items-center gap-2">
@@ -102,18 +124,31 @@ export default function TrackCard({ track }: { track: Track }) {
         {track.slots.map((slot) => (
           <div
             key={slot.time}
-            className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-sm md:gap-5 md:px-6 md:py-4"
+            className={cn(
+              'flex items-center gap-3 rounded-2xl px-4 py-3.5 md:gap-6 md:px-6 md:py-4',
+              slot.practice ? 'bg-white/55' : 'bg-white shadow-sm'
+            )}
           >
             <span
               className={cn(
-                'shrink-0 whitespace-nowrap font-poppins text-base font-bold tabular-nums md:text-xl',
+                'shrink-0 whitespace-nowrap font-poppins text-base font-extrabold tabular-nums md:text-xl',
                 theme.accentText
               )}
             >
               {slot.time}
             </span>
-            <span className="text-base font-medium text-[#2d3a5e] md:text-xl">
+            <span
+              className={cn(
+                'font-poppins text-base font-bold leading-tight md:text-xl',
+                slot.practice ? 'text-[#555870]' : 'text-[#2b2d42]'
+              )}
+            >
               {slot.title}
+              {slot.note && (
+                <span className="mt-0.5 block text-xs font-semibold text-[#7a7c90] md:text-sm">
+                  {slot.note}
+                </span>
+              )}
             </span>
           </div>
         ))}
@@ -127,7 +162,8 @@ export default function TrackCard({ track }: { track: Track }) {
             <p className="text-xs text-gray-500 md:text-sm">{track.datesNote}</p>
           )}
         </div>
-        <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {/* 日期框寬度固定：一排四格，場次少也不會拉寬 */}
+        <div className="mt-2 grid grid-cols-4 gap-2 md:gap-3">
           {track.dates.map((d) => (
             <DateChip
               key={d.label}
@@ -213,17 +249,23 @@ export default function TrackCard({ track }: { track: Track }) {
       )}
 
       {/* 地點：連到該據點頁，順便把權重導過去 */}
-      <div className="relative mt-4 flex items-start gap-1.5 text-sm text-[#2d3a5e] md:text-base">
-        <span aria-hidden>📍</span>
-        <Link
-          href={venuePath(venue)}
-          className="font-medium underline-offset-2 hover:underline"
-        >
-          {venue.addressFull}（{venue.shortName}）
-          <span className={cn('ml-1 whitespace-nowrap', theme.accentText)}>
-            看地圖 →
-          </span>
-        </Link>
+      <div className="relative mt-4 flex items-end justify-between gap-4">
+        <div className="flex items-start gap-1.5 text-sm text-[#2d3a5e] md:text-base">
+          <span aria-hidden>📍</span>
+          <Link
+            href={venuePath(venue)}
+            className="font-medium underline-offset-2 hover:underline"
+          >
+            {venue.addressFull}（{venue.shortName}）
+            <span className={cn('ml-1 whitespace-nowrap', theme.accentText)}>
+              看地圖 →
+            </span>
+          </Link>
+        </div>
+        {/* B 字 LOGO 跟著這張卡的主色 */}
+        <BrandMark
+          className={cn('h-11 w-11 shrink-0 drop-shadow-sm md:h-14 md:w-14', theme.accentText)}
+        />
       </div>
     </section>
   );
@@ -240,15 +282,16 @@ function DateChip({
   weekdayEn: string;
   accentBg: string;
 }) {
-  const isDone = status === 'done';
+  const isCancelled = !!date.cancelled;
+  const isDone = status === 'done' && !isCancelled;
   const isUpcoming = status === 'upcoming';
-  const bar = isDone || isUpcoming ? 'bg-gray-300' : accentBg;
+  const bar = isDone || isUpcoming || isCancelled ? 'bg-gray-300' : accentBg;
 
   return (
     <div
       className={cn(
         'flex h-full flex-col overflow-hidden rounded-xl text-center shadow-sm',
-        (isDone || isUpcoming) && 'opacity-70'
+        (isDone || isUpcoming || isCancelled) && 'opacity-70'
       )}
     >
       <div
@@ -259,18 +302,23 @@ function DateChip({
       >
         {weekdayEn}
       </div>
-      <div className="flex flex-1 flex-col justify-center bg-white px-1 py-2">
+      <div
+        className={cn(
+          'flex flex-1 flex-col justify-center px-1 py-2',
+          isCancelled ? 'bg-white/50' : 'bg-white'
+        )}
+      >
         <span
           className={cn(
-            'font-poppins text-base font-bold leading-tight text-[#2d3a5e] md:text-lg',
-            isDone && 'text-gray-400 line-through'
+            'font-poppins text-base font-extrabold leading-tight text-[#2b2d42] md:text-xl',
+            (isDone || isCancelled) && 'text-gray-400 line-through decoration-2'
           )}
         >
           {date.label}
         </span>
-        {(isDone || date.note) && (
-          <span className="mt-0.5 text-[10px] leading-tight text-gray-500 md:text-xs">
-            {isDone ? '已結束' : date.note}
+        {(isDone || isCancelled || date.note) && (
+          <span className="mt-0.5 text-[10px] font-semibold leading-tight text-gray-500 md:text-xs">
+            {isCancelled ? '停課' : isDone ? '已結束' : date.note}
           </span>
         )}
       </div>

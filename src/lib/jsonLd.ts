@@ -88,7 +88,7 @@ function localBusinessId(venue: Venue): string {
 /** 單一教室的 LocalBusiness。這是「高雄 Bachata」這類本地查詢真正吃的訊號。 */
 export function venueJsonLd(venue: Venue, tracks: Track[]): JsonLd {
   const url = `${SITE_URL}/location/${venue.citySlug}`;
-  const courses = [...new Set(tracks.flatMap((t) => t.slots.map((s) => s.title)))];
+  const courses = [...new Set(tracks.flatMap((t) => t.slots.filter((s) => !s.practice).map((s) => s.title)))];
 
   return {
     '@context': 'https://schema.org',

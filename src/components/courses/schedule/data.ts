@@ -18,12 +18,15 @@ export type SessionStatus = 'done' | 'active' | 'upcoming';
 export interface TimeSlot {
   time: string; // "14:00–15:00"
   title: string; // "Bachata 進階"
+  note?: string; // 名稱下方的小字，例如 '零基礎・沒舞伴都可以'
+  practice?: boolean; // Pratica 練習時間：淡底顯示，也不算進「教哪些課」（據點頁、JSON-LD）
 }
 
 export interface SessionDate {
   label: string; // "7/5"
   note?: string; // "體驗課" / "正式 1"
   upcoming?: boolean; // 下一期（尚未開放/預告）場次，顯示為淡色
+  cancelled?: boolean; // 停課：照樣佔一格，灰色刪除線＋「停課」，取代以前寫在 datesNote 的「11/19 停課」
 }
 
 /**
@@ -58,6 +61,9 @@ export interface Track {
   cityZh: string; // '台南教室'
   sessionLabelEn: string; // 'SUNDAY' （圓章顯示 SUNDAY / SESSIONS）
   dayZh: string; // '週日'
+  dance: string; // 卡片上的大粗體舞種字：'Bachata'、'Salsa & Kizomba'（這張卡的主角）
+  danceNote: string; // 舞種下方一行：'Lv2・Lv1 新手班'（前面自動加「每週二・」）
+  calendarLabel: string; // 月曆格子裡的小字：'Bachata'；兩種舞用「・」隔開（'Body・Salsa'），格子裡會斷成兩行
   tabLabel: string; // 課表 tab 上的短標籤，例如 '週日・台南'（與 PRICE_PLANS 的 chip 用字一致）
   badge?: string; // 'NEW 新常態班'
   badgeNote?: string; // '每週二・正式課 7/21 起共五堂'
@@ -143,14 +149,18 @@ export interface Highlight {
   theme: ThemeKey; // 決定方塊顏色
   trackId?: string; // 有課卡的場次：格子連到它，屬於哪個城市由它的據點決定
   citySlug?: CitySlug; // 沒有 trackId 的活動（派對）屬於哪個城市；不填就兩個城市都顯示
-  label?: string; // 格子裡的小字，只有活動類或特殊場次用（'PARTY'、'★'）
+  // 格子裡的小字。有 trackId 的預設用課卡的 calendarLabel（'Bachata'），這裡只在要蓋掉時填（'體驗課'、'PARTY'）
+  label?: string;
   cellBg?: string; // 特殊場次可覆寫方塊底色，例如體驗課要比常態課深一階
+  cancelled?: boolean; // 停課：格子不上色，日期下方灰字「停課」（城市由 trackId 決定）
 }
 
 export interface LegendItem {
   theme: ThemeKey;
-  title: string; // '週二'（城市已經選了，不用再標）
-  desc: string; // 只寫教什麼課，時間與備註都放課卡，這裡字一多就沒人看
+  title: string; // '週二・Bachata' / '11/7（六）亡靈節 Party'（城市已經選了，不用再標）
+  desc: string; // 一行：固定課程寫「課名・時間」，活動寫一句說明
+  // 'event' 放在右欄「活動」，其餘放左欄「固定課程」
+  group?: 'event';
   citySlug?: CitySlug; // 沒有對應 track 的 theme（party）要自己標城市；有 track 的由 theme 推
 }
 
@@ -238,20 +248,25 @@ export const MONTHS: MonthConfig[] = [
       // 11/5 高雄是 Bachata 體驗課（深一階），11/12 起才是 Bachata LV1
       5: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
-        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu', cellBg: 'bg-[#3f6fb8]' },
+        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu', label: '體驗課', cellBg: 'bg-[#3f6fb8]' },
       ],
       // 亡靈節 Party 在台南；地點、時間、報名確定後再加進 EVENTS
       7: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       8: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
-      10: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
+      // 台南週二 11/10、11/17 是 Bachata 新手體驗課（深一階）
+      10: [{ theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' }],
       12: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
       ],
       15: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
-      17: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
-      // 11/19 台南週四停課（TSC festival），只有高雄
-      19: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      17: [{ theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' }],
+      // 11/19 台南週四停課（TSC festival），高雄照常
+      19: [
+        { theme: 'tainanThu', trackId: 'tainan-thu', cancelled: true },
+        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
+      ],
+      22: [{ theme: 'tainanSun', trackId: 'tainan-sun', cancelled: true }],
       24: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       26: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
@@ -260,18 +275,32 @@ export const MONTHS: MonthConfig[] = [
       29: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
     },
     legend: [
+      { theme: 'tainanTue', title: '週二・Bachata', desc: 'Lv2 / Lv1 新手班・19:30–22:30' },
+      { theme: 'tainanThu', title: '週四・Salsa', desc: 'Salsa 1-2・19:15–21:30' },
+      { theme: 'tainanSun', title: '週日・Body / Salsa', desc: 'Body Movement / 單人 Salsa・14:00–16:00' },
+      {
+        theme: 'party',
+        title: '11/7（六）亡靈節 Party',
+        desc: 'Día de Muertos',
+        group: 'event',
+        citySlug: 'tainan',
+      },
       {
         theme: 'tainanTue',
-        title: '週二',
-        desc: '11/3 1-3／1-2 最後一堂・體驗課・Lv2・Lv1 新手班',
+        title: '11/10・11/17（二）Bachata 體驗課',
+        desc: '零基礎、沒有舞伴都可以來',
+        group: 'event',
       },
-      { theme: 'tainanThu', title: '週四', desc: 'Salsa 1-2' },
-      { theme: 'tainanSun', title: '週日', desc: 'Body Movement・單人 Salsa' },
-      { theme: 'party', title: '11/7（六）', desc: '亡靈節 Party', citySlug: 'tainan' },
       {
         theme: 'kaohsiungThu',
         title: '週四・Social hub',
-        desc: 'Bachata 體驗課・Bachata LV1・Bachata training・mini social',
+        desc: 'Bachata LV1 / Bachata training / mini social・19:30–23:00',
+      },
+      {
+        theme: 'kaohsiungThu',
+        title: '11/5（四）Bachata 體驗課',
+        desc: '零基礎、沒有舞伴都可以來',
+        group: 'event',
       },
     ],
   },
@@ -311,16 +340,19 @@ export const TRACKS: Track[] = [
     cityZh: '台南教室',
     sessionLabelEn: 'SUNDAY',
     dayZh: '週日',
+    dance: 'Body & Salsa',
+    danceNote: 'Body Movement・單人 Salsa',
+    calendarLabel: 'Body・Salsa',
     tabLabel: '週日・台南',
     slots: [
       { time: '14:00–15:00', title: 'Body Movement' },
       { time: '15:00–16:00', title: '單人 Salsa' },
     ],
     datesTitle: '本期場次',
-    datesNote: '11/22 停課',
     dates: [
       { label: '11/8' },
       { label: '11/15' },
+      { label: '11/22', cancelled: true },
       { label: '11/29' },
     ],
     notes: [
@@ -341,12 +373,16 @@ export const TRACKS: Track[] = [
     dayZh: '週二',
     badge: 'Bachata Lv2・Lv1 新手班 11/24 開課',
     badgeNote: '11/10、11/17 先來體驗課',
+    dance: 'Bachata',
+    danceNote: 'Lv2・Lv1 新手班',
+    calendarLabel: 'Bachata',
     tabLabel: '週二・台南',
     // 時段寫 11/24 起的新一期；11/3 與 11/10、11/17 的特殊安排見 notes
     slots: [
       { time: '19:30–20:30', title: 'Bachata Lv2' },
-      { time: '20:30–21:00', title: '練習時間' },
-      { time: '21:00–22:00', title: 'Bachata Lv1 新手班' },
+      { time: '20:30–21:00', title: 'Pratica 練習時間', practice: true },
+      { time: '21:00–22:00', title: 'Bachata Lv1 新手班', note: '零基礎・沒舞伴都可以' },
+      { time: '22:00–22:30', title: 'Pratica 練習時間', practice: true },
     ],
     datesTitle: '場次',
     // 十二月的場次先不列（格子太多沒人看）；十二月初再補
@@ -372,17 +408,20 @@ export const TRACKS: Track[] = [
     dayZh: '週四',
     badge: 'Salsa 1-2 11/5 開課',
     badgeNote: '丁丁 & Nora・滿 5 人開班',
+    dance: 'Salsa',
+    danceNote: 'Salsa 1-2・丁丁 & Nora',
+    calendarLabel: 'Salsa',
     tabLabel: '週四・台南',
     slots: [
       { time: '19:15–20:30', title: 'Salsa 1-2' },
-      { time: '20:30–21:30', title: '練習時間' },
+      { time: '20:30–21:30', title: 'Pratica 練習時間', practice: true },
     ],
     datesTitle: '本期場次',
-    datesNote: '11/19 停課',
     // 十二月的場次（12/3、12/10）先不列；十二月初再補
     dates: [
       { label: '11/5', note: '第一堂' },
       { label: '11/12', note: '第二堂' },
+      { label: '11/19', cancelled: true },
       { label: '11/26', note: '第三堂' },
     ],
     venueSlug: 'tainan',
@@ -398,6 +437,9 @@ export const TRACKS: Track[] = [
     dayZh: '週二',
     badge: 'Salsa LV1・Kizomba LV1 暫定 12/1 開課',
     badgeNote: '11 月人數未達開班門檻暫停一個月，Salsa LV1 與 Kizomba LV1 暫定 12/1 起每週二開課',
+    dance: 'Salsa & Kizomba',
+    danceNote: 'Salsa LV1・Kizomba LV1',
+    calendarLabel: 'Salsa・Kizomba',
     tabLabel: '週二・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Salsa LV1' },
@@ -420,6 +462,9 @@ export const TRACKS: Track[] = [
     dayZh: '週四',
     badge: 'NEW Bachata LV1 11/12 開課',
     badgeNote: '11/5 先上 Bachata 體驗課，11/12 起每週四 Bachata LV1，課後接 Bachata training 與 mini social',
+    dance: 'Bachata',
+    danceNote: 'Bachata LV1・training・mini social',
+    calendarLabel: 'Bachata',
     tabLabel: '週四・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Bachata LV1' },
