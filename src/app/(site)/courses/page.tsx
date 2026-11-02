@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import CoursesContent from './CoursesContent';
+import { taipeiYearMonth } from '@/components/courses/schedule/data';
+
+// 每小時重新產生一次：課表要依「今天是幾月」自動把過期月份收進「過去的課表」，
+// 日期在 server 算好當 prop 傳下去，client 不自己判斷（避免 hydration 不一致與月份閃動）。
+export const revalidate = 3600;
 
 // 課表與費用目前皆改用寫死資料（src/components/courses/schedule/data.ts），暫不接 DB。
 // getSchedulePeriods() / getPublishedPricingTiers() 仍保留在 src/lib/queries.ts，日後可重新接回。
@@ -22,7 +27,7 @@ export const metadata: Metadata = {
 export default function CoursesPage() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <CoursesContent />
+      <CoursesContent today={taipeiYearMonth()} />
     </Suspense>
   );
 }

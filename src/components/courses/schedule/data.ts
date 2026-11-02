@@ -184,8 +184,8 @@ export interface MonthView {
   legend: LegendItem[];
 }
 
-// 陣列順序就是月曆在 /courses 課表 tab 的顯示順序（由近到遠），左右滑動切換。
-// 新的月份 push 到後面，過期的月份從前面拿掉。
+// 依時間由舊到新排。新的月份 push 到後面；過期的月份「不要刪」——
+// 課表 tab 會依今天（台灣時間）自動把它們收進最下面的「過去的課表」（見 splitMonths）。
 export const MONTHS: MonthConfig[] = [
   {
     year: 2026,
@@ -242,7 +242,7 @@ export const MONTHS: MonthConfig[] = [
     month: 11,
     titleEn: 'NOVEMBER',
     titleZh: '十一月',
-    // 高雄週二 11 月人數不足暫停（Salsa LV1・Kizomba LV1 暫定 12/1 開課），月曆上不出現
+    // 高雄週二正式課暫定 12/1 開課；11 月只有兩場 Salsa 體驗課（11/10 24steps、11/24 改在 Social hub）
     highlights: {
       3: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       // 11/5 高雄是 Bachata 體驗課（深一階），11/12 起才是 Bachata LV1
@@ -254,7 +254,10 @@ export const MONTHS: MonthConfig[] = [
       7: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       8: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       // 台南週二 11/10、11/17 是 Bachata 新手體驗課（深一階）
-      10: [{ theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' }],
+      10: [
+        { theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課', cellBg: 'bg-[#1f7377]' },
+      ],
       12: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
@@ -267,7 +270,11 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
       ],
       22: [{ theme: 'tainanSun', trackId: 'tainan-sun', cancelled: true }],
-      24: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
+      // ★ 高雄這場 Salsa 體驗課在 Social hub，不在週二固定的 24steps（說明在 kaohsiung-tue 課卡）
+      24: [
+        { theme: 'tainanTue', trackId: 'tainan-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課★', cellBg: 'bg-[#1f7377]' },
+      ],
       26: [
         { theme: 'tainanThu', trackId: 'tainan-thu' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
@@ -302,6 +309,12 @@ export const MONTHS: MonthConfig[] = [
         desc: '零基礎、沒有舞伴都可以來',
         group: 'event',
       },
+      {
+        theme: 'kaohsiungTue',
+        title: '11/10・11/24（二）Salsa 體驗課',
+        desc: '11/10 在 24steps・11/24 在 Social hub★',
+        group: 'event',
+      },
     ],
   },
 ];
@@ -328,6 +341,41 @@ export const DECEMBER_2026: MonthConfig = {
     { theme: 'tainanThu', title: '週四', desc: 'Salsa 1-2' },
   ],
 };
+
+export interface YearMonth {
+  year: number;
+  month: number; // 1-12
+}
+
+/** 台灣時間的「這個月」。server 端算（Vercel 跑在 UTC，月初 0–8 點會差一個月）。 */
+export function taipeiYearMonth(now: Date = new Date()): YearMonth {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Taipei',
+    year: 'numeric',
+    month: 'numeric',
+  }).formatToParts(now);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return { year: get('year'), month: get('month') };
+}
+
+/**
+ * 月曆分兩區：current = 這個月與之後（輪播，預設停在第一個 = 這個月），
+ * archived = 已經過去的月份（新到舊，放進「過去的課表」）。
+ * 萬一 MONTHS 全部都過期（忘了加新月份），最後一個月留在輪播，不讓課表變空白。
+ */
+export function splitMonths<T extends YearMonth>(
+  months: T[],
+  today: YearMonth
+): { current: T[]; archived: T[] } {
+  const key = (m: YearMonth) => m.year * 12 + m.month;
+  let current = months.filter((m) => key(m) >= key(today));
+  let past = months.filter((m) => key(m) < key(today));
+  if (current.length === 0 && past.length > 0) {
+    current = [past[past.length - 1]];
+    past = past.slice(0, -1);
+  }
+  return { current, archived: [...past].reverse() };
+}
 
 /** 目前月份（getSessionStatus 用它補上場次 label 缺少的年份）。 */
 export const MONTH: MonthConfig = MONTHS[0];
@@ -436,7 +484,7 @@ export const TRACKS: Track[] = [
     sessionLabelEn: 'TUESDAY',
     dayZh: '週二',
     badge: 'Salsa LV1・Kizomba LV1 暫定 12/1 開課',
-    badgeNote: '11 月人數未達開班門檻暫停一個月，Salsa LV1 與 Kizomba LV1 暫定 12/1 起每週二開課',
+    badgeNote: '11 月先上兩場 Salsa 體驗課：11/10 在 24steps、11/24 在 Social hub',
     dance: 'Salsa & Kizomba',
     danceNote: 'Salsa LV1・Kizomba LV1',
     calendarLabel: 'Salsa・Kizomba',
@@ -446,8 +494,13 @@ export const TRACKS: Track[] = [
       { time: '20:30–21:30', title: 'Kizomba LV1' },
     ],
     datesTitle: '場次',
-    datesNote: '11 月暫停・12/1 為暫定日期，確定後公告',
-    dates: [{ label: '12/1', note: '暫定開課', upcoming: true }],
+    // 11/24 這一場不在 24steps，卡片下方的地址只顯示 track 的固定場地，所以這裡一定要寫
+    datesNote: '★ 11/24 體驗課在 Social hub（三民區）・12/1 為暫定日期，確定後公告',
+    dates: [
+      { label: '11/10', note: 'Salsa 體驗課' },
+      { label: '11/24', note: '體驗課★Social hub' },
+      { label: '12/1', note: '暫定開課', upcoming: true },
+    ],
     walkIn: true,
     venueSlug: 'kaohsiung-24steps',
     pricePlanId: 'card-plan',
@@ -503,7 +556,7 @@ export interface UpcomingTrack {
   bannerText: string; // 首頁公告條的一行字
 }
 
-// 高雄週二 11 月暫停、暫定 12/1 開課，仍放在 TRACKS（kaohsiung-tue，場次標 upcoming）；目前沒有籌備中的課程。
+// 高雄週二 11 月只有兩場 Salsa 體驗課、正式課暫定 12/1 開課，仍放在 TRACKS（kaohsiung-tue）；目前沒有籌備中的課程。
 export const UPCOMING_TRACKS: UpcomingTrack[] = [];
 
 /** 取得某間教室的所有課程 track。 */

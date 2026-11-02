@@ -6,6 +6,7 @@ import Introduction from '@/components/courses/Introduction';
 import ScheduleBoard from '@/components/courses/schedule/ScheduleBoard';
 import PricingBoard from '@/components/courses/schedule/PricingBoard';
 import SectionHeading from '@/components/SectionHeading';
+import type { YearMonth } from '@/components/courses/schedule/data';
 
 const TABS = [
   { label: '課表', query: 'schedule' },
@@ -13,7 +14,7 @@ const TABS = [
   { label: '風格介紹', query: 'introduction' },
 ]
 
-export default function CoursesContent() {
+export default function CoursesContent({ today }: { today: YearMonth }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(TABS[0].query);
@@ -68,7 +69,7 @@ export default function CoursesContent() {
         ))}
       </div>
       {activeTab === 'introduction' && <Introduction />}
-      {activeTab === 'schedule' && <ScheduleBoard />}
+      {activeTab === 'schedule' && <ScheduleBoard today={today} />}
       {activeTab === 'pricing' && <PricingBoard />}
     </>
   );

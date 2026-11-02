@@ -5,15 +5,18 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { getVenue, getVenuesByCity, type CitySlug } from '@/data/venues';
 import MonthCarousel from './MonthCarousel';
+import MonthOverview from './MonthOverview';
 import TrackCard from './TrackCard';
 import UpcomingTrackCard from './UpcomingTrackCard';
 import {
   getMonthForCity,
   getTracksByCity,
   MONTHS,
+  splitMonths,
   THEMES,
   TRACKS,
   UPCOMING_TRACKS,
+  type YearMonth,
 } from './data';
 
 const CITIES: { slug: CitySlug; label: string }[] = [
@@ -36,7 +39,7 @@ function tracksInCity(citySlug: CitySlug) {
   );
 }
 
-export default function ScheduleBoard() {
+export default function ScheduleBoard({ today }: { today: YearMonth }) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -47,9 +50,10 @@ export default function ScheduleBoard() {
     isCitySlug(cityFromUrl) ? cityFromUrl : CITIES[0].slug
   );
   const cityTracks = useMemo(() => tracksInCity(city), [city]);
-  const cityMonths = useMemo(
-    () => MONTHS.map((m) => getMonthForCity(m, city)),
-    [city]
+  // 這個月起的月份進輪播（打開就是這個月），過去的月份收進最下面的「過去的課表」
+  const { current: cityMonths, archived: archivedMonths } = useMemo(
+    () => splitMonths(MONTHS.map((m) => getMonthForCity(m, city)), today),
+    [city, today]
   );
   const cityVenues = getVenuesByCity(city);
 
@@ -196,6 +200,28 @@ export default function ScheduleBoard() {
         {UPCOMING_TRACKS.map((track) => (
           <UpcomingTrackCard key={track.id} track={track} />
         ))}
+
+        {/* 過去的課表：預設收合，月份新到舊。內容一樣在 HTML 裡，爬蟲讀得到。 */}
+        {archivedMonths.length > 0 && (
+          <details className="group rounded-2xl bg-gray-50 ring-1 ring-inset ring-gray-200">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-gray-600 md:text-base [&::-webkit-details-marker]:hidden">
+              <span>
+                過去的課表
+                <span className="ml-2 font-medium text-gray-400">
+                  {archivedMonths.map((m) => m.titleZh).join('・')}
+                </span>
+              </span>
+              <span className="text-gray-400 transition-transform group-open:rotate-180" aria-hidden>
+                ▾
+              </span>
+            </summary>
+            <div className="flex flex-col gap-10 px-4 pb-6 pt-2 md:px-5">
+              {archivedMonths.map((month) => (
+                <MonthOverview key={`${month.year}-${month.month}`} config={month} />
+              ))}
+            </div>
+          </details>
+        )}
       </div>
     </div>
   );

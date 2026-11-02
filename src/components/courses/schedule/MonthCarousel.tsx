@@ -78,19 +78,14 @@ export default function MonthCarousel({
     return () => observer.disconnect();
   }, []);
 
-  // 預設停在「今天之後第一個還有課的月份」：10/30 時十月已經沒課了，就直接看十一月。
-  // 預渲染的 HTML 一律從第一個月開始（build 當下的日期會過期，不能寫進 HTML，
-  // 跟 TrackCard 用 useEffect 重算「已結束」場次是同一個理由），掛載後才用瀏覽器當下日期跳過去。
-  // 依賴用「有哪幾個月」的字串而不是 months 陣列本身：切換城市會換一份新陣列，
-  // 但使用者正在看的月份要留著，不能跳回預設月。
+  // 輪播只收「這個月起」的月份（過期的已經在 ScheduleBoard 收進「過去的課表」），
+  // 第一頁就是這個月，不需要掛載後再跳。
+  // 切換城市時月份數可能不同（某城市下個月還沒排），目前頁超出範圍就退回第一頁。
   const monthKeys = months.map((m) => `${m.year}-${m.month}`).join(',');
   useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const index = firstUpcomingMonth(months, new Date());
-    if (index <= 0) return;
-    scroller.scrollTo({ left: index * getStep(), behavior: 'instant' });
-    setActiveIndex(index);
+    if (activeIndexRef.current < months.length) return;
+    scrollerRef.current?.scrollTo({ left: 0, behavior: 'instant' });
+    setActiveIndex(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monthKeys]);
 
@@ -184,15 +179,4 @@ export default function MonthCarousel({
       </div>
     </section>
   );
-}
-
-/** 今天（含）之後第一個還有課的月份；都沒有就回最後一個月。 */
-function firstUpcomingMonth(months: MonthView[], now: Date): number {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const index = months.findIndex((m) =>
-    Object.keys(m.highlights).some(
-      (day) => new Date(m.year, m.month - 1, Number(day)) >= today
-    )
-  );
-  return index === -1 ? months.length - 1 : index;
 }
