@@ -338,6 +338,8 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
       ],
       24: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      // Legends 拉丁之夜，只在台南的月曆出現（時間、地點尚未確定）
+      26: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       // 台南週二這一期到 12/22 結束，12/29 只有高雄
       29: [{ theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' }],
       // 12/31 跨年舞會在高雄 Social hub，報名見 EVENTS 的 kaohsiung-newyear-party-1231
@@ -356,6 +358,13 @@ export const MONTHS: MonthConfig[] = [
         theme: 'party',
         title: '12/12（六）Latin Rooftop Party',
         desc: '頂樓異國美食市集 × 拉丁派對・15:00–21:00・台南文創園區頂樓・免費入場',
+        group: 'event',
+        citySlug: 'tainan',
+      },
+      {
+        theme: 'party',
+        title: '12/26（六）Legends 拉丁之夜',
+        desc: '台南・活動細節敬請期待',
         group: 'event',
         citySlug: 'tainan',
       },
