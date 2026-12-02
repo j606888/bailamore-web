@@ -26,6 +26,10 @@ export default function TrackCard({ track }: { track: Track }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => setNow(new Date()), []);
   // 拆出來的小卡（例如週二的體驗課）：辦完就不顯示，SSR 時先全部印出來
+  // 已經結束（含已過的停課日）的場次不顯示，只留今天起的；SSR 時先全部印出來
+  const dates = now
+    ? track.dates.filter((d) => getSessionStatus(d, now) !== 'done')
+    : track.dates;
   const events = (track.eventIds ?? [])
     .map((id) => getOpenEvent(id, now ?? EPOCH))
     .filter((event) => event !== null);
@@ -164,7 +168,7 @@ export default function TrackCard({ track }: { track: Track }) {
         </div>
         {/* 日期框寬度固定：一排四格，場次少也不會拉寬 */}
         <div className="mt-2 grid grid-cols-4 gap-2 md:gap-3">
-          {track.dates.map((d) => (
+          {dates.map((d) => (
             <DateChip
               key={d.label}
               date={d}

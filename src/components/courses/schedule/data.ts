@@ -76,7 +76,7 @@ export interface Track {
   // 活動辦完就自動不顯示。
   eventIds?: string[];
   // 不用填表、直接來上的課（台南週日、高雄）：「線上報名 →」改成「直接到現場，或私訊粉專詢問」。
-  // 台南週二 Lv1 雖然也用課卡，但要先填報名表，不要設這個。
+  // 台南週二 Lv1 雖然也用課卡，但要先私訊報名，不要設這個。
   walkIn?: boolean;
   venueSlug: VenueSlug; // 對應 src/data/venues.ts 的據點
   pricePlanId: string; // 對應 PRICE_PLANS 的 id
@@ -193,24 +193,25 @@ export const MONTHS: MonthConfig[] = [
     titleEn: 'OCTOBER',
     titleZh: '十月',
     // 台南週日十月沒有開班，十一月起恢復（見 tainan-sun track）
+    // 台南週四 Salsa 1-1 上完後 1-2 沒開成，週四的 track 已拿掉，所以這個月的週四用 label + citySlug 標
     highlights: {
       1: [
-        { theme: 'tainanThu', trackId: 'tainan-thu' },
+        { theme: 'tainanThu', label: 'Salsa', citySlug: 'tainan' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
       ],
       // 二週年派對在台南文創園區，只在台南的月曆出現
       3: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       6: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
-      8: [{ theme: 'tainanThu', trackId: 'tainan-thu' }],
+      8: [{ theme: 'tainanThu', label: 'Salsa', citySlug: 'tainan' }],
       13: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       15: [
-        { theme: 'tainanThu', trackId: 'tainan-thu' },
+        { theme: 'tainanThu', label: 'Salsa', citySlug: 'tainan' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
       ],
       20: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       // ★ 這天高雄的課改在 24steps（說明在 kaohsiung-thu 課卡的 datesNote）
       22: [
-        { theme: 'tainanThu', trackId: 'tainan-thu' },
+        { theme: 'tainanThu', label: 'Salsa', citySlug: 'tainan' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu', label: '★' },
       ],
       27: [
@@ -218,11 +219,11 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
       ],
       // 高雄 10/29 停課（老師還在國外），Bachata LV1 延到 11/5 開課；台南週四照常
-      29: [{ theme: 'tainanThu', trackId: 'tainan-thu' }],
+      29: [{ theme: 'tainanThu', label: 'Salsa', citySlug: 'tainan' }],
     },
     legend: [
       { theme: 'tainanTue', title: '週二', desc: 'Bachata 1-3・1-2' },
-      { theme: 'tainanThu', title: '週四', desc: 'Salsa 1-1' },
+      { theme: 'tainanThu', title: '週四', desc: 'Salsa 1-1', citySlug: 'tainan' },
       { theme: 'kaohsiungTue', title: '週二・24steps', desc: 'Salsa LV1・Kizomba 體驗課' },
       {
         theme: 'kaohsiungThu',
@@ -242,12 +243,12 @@ export const MONTHS: MonthConfig[] = [
     month: 11,
     titleEn: 'NOVEMBER',
     titleZh: '十一月',
+    // 台南週四 Salsa 1-2 原訂 11/5 開課，沒開成，整期拿掉。
     // 高雄週二正式課暫定 12/1 開課；11 月只有兩場 Salsa 體驗課（11/10 24steps、11/24 改在 Social hub）
     highlights: {
       3: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
       // 11/5 高雄是 Bachata 體驗課（深一階），11/12 起才是 Bachata LV1
       5: [
-        { theme: 'tainanThu', trackId: 'tainan-thu' },
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu', label: '體驗課', cellBg: 'bg-[#3f6fb8]' },
       ],
       // 亡靈節 Party 在台南；地點、時間、報名確定後再加進 EVENTS
@@ -258,32 +259,21 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課', cellBg: 'bg-[#1f7377]' },
       ],
-      12: [
-        { theme: 'tainanThu', trackId: 'tainan-thu' },
-        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
-      ],
+      12: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       15: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       17: [{ theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' }],
-      // 11/19 台南週四停課（TSC festival），高雄照常
-      19: [
-        { theme: 'tainanThu', trackId: 'tainan-thu', cancelled: true },
-        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
-      ],
+      19: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       22: [{ theme: 'tainanSun', trackId: 'tainan-sun', cancelled: true }],
       // ★ 高雄這場 Salsa 體驗課在 Social hub，不在週二固定的 24steps（說明在 kaohsiung-tue 課卡）
       24: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課★', cellBg: 'bg-[#1f7377]' },
       ],
-      26: [
-        { theme: 'tainanThu', trackId: 'tainan-thu' },
-        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
-      ],
+      26: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       29: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
     },
     legend: [
       { theme: 'tainanTue', title: '週二・Bachata', desc: 'Lv2 / Lv1 新手班・19:30–22:30' },
-      { theme: 'tainanThu', title: '週四・Salsa', desc: 'Salsa 1-2・19:15–21:30' },
       { theme: 'tainanSun', title: '週日・Body / Salsa', desc: 'Body Movement / 單人 Salsa・14:00–16:00' },
       {
         theme: 'party',
@@ -317,30 +307,74 @@ export const MONTHS: MonthConfig[] = [
       },
     ],
   },
-];
-
-// 十二月月曆先不上線（太早秀會讓人以為十一月的課已經排完），課卡上照樣列到 12 月的場次。
-// 十二月初再把這份 push 進 MONTHS，並把高雄、台南週日的日期補上。
-export const DECEMBER_2026: MonthConfig = {
-  year: 2026,
-  month: 12,
-  titleEn: 'DECEMBER',
-  titleZh: '十二月',
-  // 目前只有台南週二、週四的場次確定；高雄與台南週日的十二月安排確定後再補
-  highlights: {
-    1: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
-    3: [{ theme: 'tainanThu', trackId: 'tainan-thu' }],
-    8: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
-    10: [{ theme: 'tainanThu', trackId: 'tainan-thu' }],
-    15: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
-    22: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
-    29: [{ theme: 'tainanTue', trackId: 'tainan-tue' }],
+  {
+    year: 2026,
+    month: 12,
+    titleEn: 'DECEMBER',
+    titleZh: '十二月',
+    // 台南週日 12 月只有 12/20 有課；台南週四 Salsa 1-2 沒開成，沒有週四課；高雄週二 12/1 開課；12/31 高雄跨年 Party
+    highlights: {
+      1: [
+        { theme: 'tainanTue', trackId: 'tainan-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+      ],
+      3: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      8: [
+        { theme: 'tainanTue', trackId: 'tainan-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+      ],
+      // 高雄週四 12/10 停課
+      10: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu', cancelled: true }],
+      // Latin Rooftop Party（tainanlatin 主辦，免費入場）在台南文創園區頂樓，只在台南的月曆出現
+      12: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
+      15: [
+        { theme: 'tainanTue', trackId: 'tainan-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+      ],
+      17: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      20: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
+      22: [
+        { theme: 'tainanTue', trackId: 'tainan-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+      ],
+      24: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      // 台南週二這一期到 12/22 結束，12/29 只有高雄
+      29: [{ theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' }],
+      // 12/31 跨年舞會在高雄 Social hub，報名見 EVENTS 的 kaohsiung-newyear-party-1231
+      31: [{ theme: 'party', label: 'PARTY', citySlug: 'kaohsiung' }],
+    },
+    legend: [
+      { theme: 'tainanTue', title: '週二・Bachata', desc: 'Lv2 / Lv1 新手班・19:30–22:30' },
+      { theme: 'tainanSun', title: '週日・Body / Salsa', desc: '只有 12/20・14:00–16:00' },
+      {
+        theme: 'tainanSun',
+        title: '12/20（日）Salsa 單人體驗課',
+        desc: '16:00–17:00（暫定）',
+        group: 'event',
+      },
+      {
+        theme: 'party',
+        title: '12/12（六）Latin Rooftop Party',
+        desc: '頂樓異國美食市集 × 拉丁派對・15:00–21:00・台南文創園區頂樓・免費入場',
+        group: 'event',
+        citySlug: 'tainan',
+      },
+      { theme: 'kaohsiungTue', title: '週二・24steps', desc: 'Salsa LV1・Pratica・19:30–21:30' },
+      {
+        theme: 'kaohsiungThu',
+        title: '週四・Social hub',
+        desc: 'Bachata LV1 / Bachata Training / Mini Social・19:30–23:00',
+      },
+      {
+        theme: 'party',
+        title: '12/31（四）跨年舞會',
+        desc: 'Paleta Latina 拉丁調色盤・19:00 起・Social hub',
+        group: 'event',
+        citySlug: 'kaohsiung',
+      },
+    ],
   },
-  legend: [
-    { theme: 'tainanTue', title: '週二', desc: 'Bachata Lv2・Lv1 新手班' },
-    { theme: 'tainanThu', title: '週四', desc: 'Salsa 1-2' },
-  ],
-};
+];
 
 export interface YearMonth {
   year: number;
@@ -402,11 +436,14 @@ export const TRACKS: Track[] = [
       { label: '11/15' },
       { label: '11/22', cancelled: true },
       { label: '11/29' },
+      { label: '12/20' },
     ],
     notes: [
+      '12/20 另有 16:00–17:00 Salsa 單人體驗課（暫定，報名方式確定後公告）。',
       'Body Movement 與單人 Salsa 可以分開上，只上其中一堂也可以；兩堂都能用課卡。',
       '課卡效期半年。',
     ],
+    eventIds: ['tainan-salsa-trial-1220'],
     walkIn: true,
     venueSlug: 'tainan',
     pricePlanId: 'card-plan',
@@ -433,48 +470,22 @@ export const TRACKS: Track[] = [
       { time: '22:00–22:30', title: 'Pratica 練習時間', practice: true },
     ],
     datesTitle: '場次',
-    // 十二月的場次先不列（格子太多沒人看）；十二月初再補
     dates: [
       { label: '11/3', note: '舊班最後一堂' },
       { label: '11/10', note: '體驗課' },
       { label: '11/17', note: '體驗課' },
       { label: '11/24', note: '新班開課' },
+      { label: '12/1' },
+      { label: '12/8' },
+      { label: '12/15' },
+      { label: '12/22', note: '最後一堂' },
     ],
     // 11/10、11/17 的體驗課拆成小卡放在課卡裡。
     // 同一時段給舊生的進度班不上官網，只在學生群組公告。
     eventIds: ['tainan-bachata-trial-1110'],
     venueSlug: 'tainan',
     pricePlanId: 'tuesday-plan',
-    priceSummary: 'Lv2 整期 6 堂 $2000・Lv1 用課卡',
-  },
-  {
-    id: 'tainan-thu',
-    theme: 'tainanThu',
-    cityEn: 'TAINAN',
-    cityZh: '台南教室',
-    sessionLabelEn: 'THURSDAY',
-    dayZh: '週四',
-    badge: 'Salsa 1-2 11/5 開課',
-    badgeNote: '丁丁 & Nora・滿 5 人開班',
-    dance: 'Salsa',
-    danceNote: 'Salsa 1-2・丁丁 & Nora',
-    calendarLabel: 'Salsa',
-    tabLabel: '週四・台南',
-    slots: [
-      { time: '19:15–20:30', title: 'Salsa 1-2' },
-      { time: '20:30–21:30', title: 'Pratica 練習時間', practice: true },
-    ],
-    datesTitle: '本期場次',
-    // 十二月的場次（12/3、12/10）先不列；十二月初再補
-    dates: [
-      { label: '11/5', note: '第一堂' },
-      { label: '11/12', note: '第二堂' },
-      { label: '11/19', cancelled: true },
-      { label: '11/26', note: '第三堂' },
-    ],
-    venueSlug: 'tainan',
-    pricePlanId: 'thursday-salsa-plan',
-    priceSummary: '整期 5 堂 $2000・單堂 $450',
+    priceSummary: 'Lv2 整期 5 堂 $1600・Lv1 用課卡',
   },
   {
     id: 'kaohsiung-tue',
@@ -483,23 +494,25 @@ export const TRACKS: Track[] = [
     cityZh: '高雄教室',
     sessionLabelEn: 'TUESDAY',
     dayZh: '週二',
-    badge: 'Salsa LV1 暫定 12/1 開課',
+    badge: 'Salsa LV1 12/1 開課',
     badgeNote: '11 月先上兩場 Salsa 體驗課：11/10 在 24steps、11/24 在 Social hub',
-    dance: 'Salsa & Bachata',
-    danceNote: 'Salsa LV1・Bachata influence 練習',
-    calendarLabel: 'Salsa・Bachata',
+    dance: 'Salsa',
+    danceNote: 'Salsa LV1・Pratica',
+    calendarLabel: 'Salsa',
     tabLabel: '週二・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Salsa LV1' },
-      { time: '20:30–21:30', title: 'Bachata influence 練習', note: '需和 Sean 詢問' },
+      { time: '20:30–21:30', title: 'Pratica 練習時間', practice: true },
     ],
     datesTitle: '場次',
-    // 11/24 這一場不在 24steps，卡片下方的地址只顯示 track 的固定場地，所以這裡一定要寫
-    datesNote: '★ 11/24 體驗課在 Social hub（三民區）・12/1 為暫定日期，確定後公告',
     dates: [
       { label: '11/10', note: 'Salsa 體驗課' },
       { label: '11/24', note: '體驗課★Social hub' },
-      { label: '12/1', note: '暫定開課', upcoming: true },
+      { label: '12/1', note: 'LV1 開課' },
+      { label: '12/8' },
+      { label: '12/15' },
+      { label: '12/22' },
+      { label: '12/29' },
     ],
     walkIn: true,
     venueSlug: 'kaohsiung-24steps',
@@ -521,16 +534,19 @@ export const TRACKS: Track[] = [
     tabLabel: '週四・高雄',
     slots: [
       { time: '19:30–20:30', title: 'Bachata LV1' },
-      { time: '20:30–21:30', title: 'Bachata training' },
-      { time: '21:30–23:00', title: 'mini social' },
+      { time: '20:30–21:30', title: 'Bachata Training' },
+      { time: '21:30–23:00', title: 'Mini Social' },
     ],
     datesTitle: '場次',
-    datesNote: '11/5 是 Bachata 體驗課，11/12 起 LV1',
     dates: [
       { label: '11/5', note: '體驗課' },
       { label: '11/12', note: 'LV1 開課' },
       { label: '11/19' },
       { label: '11/26' },
+      { label: '12/3' },
+      { label: '12/10', cancelled: true },
+      { label: '12/17' },
+      { label: '12/24' },
     ],
     walkIn: true,
     venueSlug: 'kaohsiung-social-hub',
@@ -556,7 +572,7 @@ export interface UpcomingTrack {
   bannerText: string; // 首頁公告條的一行字
 }
 
-// 高雄週二 11 月只有兩場 Salsa 體驗課、正式課暫定 12/1 開課，仍放在 TRACKS（kaohsiung-tue）；目前沒有籌備中的課程。
+// 高雄週二 12/1 起正式開課，放在 TRACKS（kaohsiung-tue）；目前沒有籌備中的課程。
 export const UPCOMING_TRACKS: UpcomingTrack[] = [];
 
 /** 取得某間教室的所有課程 track。 */
@@ -704,24 +720,6 @@ export const EVENTS: EnrollEvent[] = [
     enrollUrl: 'https://forms.gle/LYF74guiYbcggBCD9',
   },
   {
-    id: 'tainan-salsa-1-2-1105',
-    kind: 'course',
-    theme: 'tainanThu',
-    danceStyle: 'Salsa',
-    title: '台南週四 Salsa 1-2',
-    note: '丁丁 & Nora・11/19 停課・滿 5 人開班',
-    dateLabel: '11/5',
-    endDateLabel: '12/10',
-    weekdayEn: 'THU',
-    startTime: '19:15',
-    endTime: '21:30',
-    venueSlug: 'tainan',
-    price: 2000,
-    priceNote: '整期 5 堂 $2000・單堂 $450',
-    enrollUrl: 'https://forms.gle/icBJWwF1UYsgJYZc9',
-    bannerText: '11/5（四）台南 Salsa 1-2 開課，丁丁 & Nora 授課',
-  },
-  {
     id: 'tainan-bachata-trial-1110',
     kind: 'trial',
     theme: 'tainanTue',
@@ -749,16 +747,16 @@ export const EVENTS: EnrollEvent[] = [
     title: '台南週二 Bachata Lv2',
     note: '19:30 上課・20:30 練習',
     dateLabel: '11/24',
-    endDateLabel: '12/29',
+    endDateLabel: '12/22',
     weekdayEn: 'TUE',
     startTime: '19:30',
     endTime: '21:00',
     venueSlug: 'tainan',
-    price: 2000,
-    priceNote: '整期 6 堂 $2000',
-    // TODO: 報名表開放後填入 enrollUrl，並刪掉 enrollPending
+    price: 1600,
+    priceNote: '整期 5 堂 $1600',
+    // 不用報名表：enrollUrl 留空，卡片按鈕是私訊粉專
     enrollUrl: '',
-    enrollPending: '報名表 11 月初開放，先私訊預約',
+    enrollPending: '不用填報名表，私訊我們就能報名',
   },
   {
     id: 'tainan-bachata-lv1-1124',
@@ -775,9 +773,24 @@ export const EVENTS: EnrollEvent[] = [
     // 用課卡，跟台南週日、高雄共用同一張
     price: 400,
     priceNote: '課卡 6 堂 $2000・單堂 $400',
-    // TODO: 報名表開放後填入 enrollUrl，並刪掉 enrollPending
+    // 不用報名表：enrollUrl 留空，卡片按鈕是私訊粉專
     enrollUrl: '',
-    enrollPending: '報名表 11 月初開放，先私訊預約',
+    enrollPending: '不用填報名表，私訊我們就能報名',
+  },
+  {
+    id: 'tainan-salsa-trial-1220',
+    kind: 'trial',
+    theme: 'tainanSun',
+    danceStyle: 'Salsa',
+    title: '台南 Salsa 單人體驗課',
+    note: '零基礎、沒有舞伴都可以來（暫定）。',
+    dateLabel: '12/20',
+    weekdayEn: 'SUN',
+    startTime: '16:00',
+    endTime: '17:00',
+    venueSlug: 'tainan',
+    // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
+    enrollUrl: '',
   },
   {
     id: 'kaohsiung-kizomba-trial-1001',
@@ -869,6 +882,21 @@ export const EVENTS: EnrollEvent[] = [
     price: 1500,
     priceNote: 'Workshop 單堂 $750・Full Pass $1500 起',
     enrollUrl: 'https://sd-event.vercel.app/e/c3gsydpy',
+  },
+  {
+    id: 'kaohsiung-newyear-party-1231',
+    kind: 'workshop',
+    theme: 'party',
+    danceStyle: 'Party',
+    title: "Baila'more 2027 跨年舞會：Paleta Latina 拉丁調色盤",
+    note: '12/31（四）19:00 一路跳到 1/1 凌晨 02:00，今年最後一天一起在教室跳舞跨年。票種與費用以活動頁為準。',
+    dateLabel: '12/31',
+    weekdayEn: 'THU',
+    // 跳到隔天 02:00，但不要填 endTime：JSON-LD 會把它當成 12/31 02:00，變成比開始還早
+    startTime: '19:00',
+    venueSlug: 'kaohsiung-social-hub',
+    // TODO: 費用確定後補 priceNote
+    enrollUrl: 'https://sd-event.vercel.app/e/bdyvzhn6',
   },
 ];
 
@@ -985,7 +1013,6 @@ export const PRICE_PLANS: PricePlan[] = [
           { name: 'Body Movement', theme: 'tainanSun' },
           { name: '單人 Salsa', theme: 'tainanSun' },
           { name: 'Salsa LV1', theme: 'kaohsiungTue' },
-          { name: 'Bachata influence 練習', theme: 'kaohsiungTue' },
           { name: 'Bachata LV1', theme: 'kaohsiungThu' },
           { name: 'Bachata training', theme: 'kaohsiungThu' },
         ],
@@ -995,8 +1022,8 @@ export const PRICE_PLANS: PricePlan[] = [
         ],
       },
     ],
-    // 「直接來」只限台南週日與高雄；台南週二 Lv1 要先填報名表
-    note: '效期半年・台南高雄共用・可插班｜台南週日、高雄直接來上；台南週二 Lv1 要先填報名表',
+    // 「直接來」只限台南週日與高雄；台南週二 Lv1 要先私訊報名
+    note: '效期半年・台南高雄共用・可插班｜台南週日、高雄直接來上；台南週二 Lv1 請先私訊報名',
   },
   {
     id: 'tuesday-plan',
@@ -1013,26 +1040,10 @@ export const PRICE_PLANS: PricePlan[] = [
       },
       {
         title: 'Lv2',
-        subtitle: '11/24 起・報名表 11 月初開放',
-        options: [{ name: '整期 6 堂', price: 2000 }],
+        subtitle: '11/24 起・私訊報名',
+        options: [{ name: '整期 5 堂', price: 1600 }],
       },
     ],
     note: '不能用課卡・Lv1 新手班用課卡（見上方）',
-  },
-  {
-    id: 'thursday-salsa-plan',
-    name: '週四 Salsa 1-2（台南）',
-    chips: [{ label: '週四・台南', theme: 'tainanThu' }],
-    tiers: [
-      {
-        title: 'Salsa 1-2',
-        subtitle: '11/5 起・滿 5 人開班',
-        options: [
-          { name: '整期 5 堂', price: 2000 },
-          { name: '單堂', price: 450 },
-        ],
-      },
-    ],
-    note: '不能用課卡',
   },
 ];

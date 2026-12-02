@@ -67,7 +67,7 @@ export const VENUES: Venue[] = [
     mapEmbedSrc: mapEmbed(22.9941299, 120.2104957),
     mapLink: 'https://maps.app.goo.gl/MoxK1QpjUQHCi33h6',
     navNote: '導航請搜尋「萬昌起義」，教室在它正對面的巷子內。',
-    trackIds: ['tainan-tue', 'tainan-thu', 'tainan-sun'],
+    trackIds: ['tainan-tue', 'tainan-sun'],
   },
   {
     slug: 'kaohsiung-social-hub',
