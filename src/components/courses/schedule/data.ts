@@ -332,6 +332,8 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
       ],
       17: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      // 格紋童話 Plaid Wonderland（交換禮物＋體驗課・Mini Social）在台南教室，只在台南的月曆出現
+      19: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       20: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       22: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
@@ -358,6 +360,13 @@ export const MONTHS: MonthConfig[] = [
         theme: 'party',
         title: '12/12（六）Latin Rooftop Party',
         desc: '頂樓異國美食市集 × 拉丁派對・15:00–21:00・台南文創園區頂樓・免費入場',
+        group: 'event',
+        citySlug: 'tainan',
+      },
+      {
+        theme: 'party',
+        title: '12/19（六）格紋童話 Plaid Wonderland',
+        desc: '交換禮物・體驗課・Mini Social・14:00–18:15',
         group: 'event',
         citySlug: 'tainan',
       },
@@ -891,6 +900,24 @@ export const EVENTS: EnrollEvent[] = [
     price: 1500,
     priceNote: 'Workshop 單堂 $750・Full Pass $1500 起',
     enrollUrl: 'https://sd-event.vercel.app/e/c3gsydpy',
+  },
+  {
+    id: 'tainan-plaid-wonderland-1219',
+    kind: 'workshop',
+    theme: 'party',
+    danceStyle: 'Party',
+    title: '格紋童話 Plaid Wonderland',
+    note: '王子公主下班也要交換禮物。14:00–16:00 破冰遊戲 × 交換禮物，16:15–18:15 體驗課 × Mini Social，零基礎也可以來。',
+    dateLabel: '12/19',
+    weekdayEn: 'SAT',
+    startTime: '14:00',
+    endTime: '18:15',
+    venueSlug: 'tainan',
+    price: 300,
+    priceNote: '單場 $200・兩場全票 $300',
+    // TODO: 報名表開放後填入 enrollUrl，並刪掉 enrollPending
+    enrollUrl: '',
+    enrollPending: '報名表即將開放，想先預約可以私訊我們',
   },
   {
     id: 'kaohsiung-newyear-party-1231',
