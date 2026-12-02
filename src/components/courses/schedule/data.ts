@@ -351,12 +351,6 @@ export const MONTHS: MonthConfig[] = [
       { theme: 'tainanTue', title: '週二・Bachata', desc: 'Lv2 / Lv1 新手班・19:30–22:30' },
       { theme: 'tainanSun', title: '週日・Body / Salsa', desc: '只有 12/20・14:00–16:00' },
       {
-        theme: 'tainanSun',
-        title: '12/20（日）Salsa 單人體驗課',
-        desc: '16:00–17:00（暫定）',
-        group: 'event',
-      },
-      {
         theme: 'party',
         title: '12/12（六）Latin Rooftop Party',
         desc: '頂樓異國美食市集 × 拉丁派對・15:00–21:00・台南文創園區頂樓・免費入場',
@@ -369,6 +363,12 @@ export const MONTHS: MonthConfig[] = [
         desc: '交換禮物・體驗課・Mini Social・14:00–18:15',
         group: 'event',
         citySlug: 'tainan',
+      },
+      {
+        theme: 'tainanSun',
+        title: '12/20（日）Salsa 單人體驗課',
+        desc: '16:00–17:00（暫定）',
+        group: 'event',
       },
       {
         theme: 'party',

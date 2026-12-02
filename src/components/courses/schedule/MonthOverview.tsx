@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import { cn } from '@/lib/utils';
 import { THEMES, TRACKS, type LegendItem, type MonthView } from './data';
 
@@ -133,13 +134,10 @@ export default function MonthOverview({
         </div>
       </div>
 
-      {/* 圖例：左欄固定課程、右欄活動（沒有活動就只有一欄） */}
-      <div
-        className={cn(
-          'mt-6 grid gap-6',
-          legend.some((item) => item.group === 'event') && 'md:grid-cols-[1.25fr_1fr]'
-        )}
-      >
+      {/* 圖例：固定課程在上、活動在下，各自全寬。
+          電腦版每組裡的項目排成兩欄；不再左右分兩組，否則活動一多，
+          窄窄的右欄標題一直斷行，左欄下面卻空一大塊。 */}
+      <div className="mt-6 flex flex-col gap-6">
         <LegendColumn title="固定課程" items={legend.filter((item) => item.group !== 'event')} />
         <LegendColumn title="活動" items={legend.filter((item) => item.group === 'event')} />
       </div>
@@ -152,15 +150,24 @@ function LegendColumn({ title, items }: { title: string; items: LegendItem[] }) 
   return (
     <div>
       <p className="mb-3 text-sm font-bold tracking-widest text-[#8a7d79]">{title}</p>
-      <div className="flex flex-col gap-3">
+      <div className="grid gap-3 md:grid-cols-2 md:gap-x-6 md:gap-y-4">
         {items.map((item) => (
           <div key={item.title} className="flex gap-2.5">
             <span
               className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', THEMES[item.theme].legendDot)}
             />
             <div>
-              <p className={cn('font-black leading-snug md:text-lg', INK)}>{item.title}</p>
-              <p className="text-sm text-[#5f504b] md:text-base">{item.desc}</p>
+              <p className={cn('font-black leading-snug', INK)}>{item.title}</p>
+              {/* 以「・」為單位不斷行，時間「15:00–21:00」才不會被拆成兩行；
+                  太長的段落（例如一串英文課名）照常斷行，免得窄螢幕被撐破 */}
+              <p className="text-sm text-[#5f504b]">
+                {item.desc.split('・').map((part, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && '・'}
+                    <span className={cn(part.length <= 14 && 'whitespace-nowrap')}>{part}</span>
+                  </Fragment>
+                ))}
+              </p>
             </div>
           </div>
         ))}
