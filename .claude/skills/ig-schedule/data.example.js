@@ -46,13 +46,13 @@ const CITIES = {
       24: ['kaohsiungTue', 'Salsa<br>Kizomba'], 26: ['kaohsiungThu', 'Bachata'],
     },
     fixed: [
-      ['kaohsiungTue', '週二・24steps', 'Salsa LV1 / Kizomba LV1・19:30–21:30'],
+      ['kaohsiungTue', '週二・Social hub', 'Salsa LV1 / Kizomba LV1・19:30–21:30'],
       ['kaohsiungThu', '週四・Social hub', 'Bachata LV1 / Bachata training / mini social・19:30–23:00'],
     ],
     events: [],
     tracks: [
       { theme: 'kaohsiungTue', day: 'TUESDAY', w: 'TUE', zh: '週二', dance: 'Salsa & Kizomba', size: 96, with: 'Salsa LV1・Kizomba LV1',
-        venue: '24steps・高雄市新興區仁智街 304 之 3 號 3 樓',
+        venue: 'Social hub・高雄市三民區大昌二路 67 號 3 樓之 2',
         slots: [['19:30–20:30', 'Salsa LV1'], ['20:30–21:30', 'Kizomba LV1']],
         dates: [['11/3'], ['11/10'], ['11/17'], ['11/24']] },
       { theme: 'kaohsiungThu', day: 'THURSDAY', w: 'THU', zh: '週四', dance: 'Bachata', size: 132, with: 'Bachata LV1・training・mini social',

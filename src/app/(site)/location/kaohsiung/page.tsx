@@ -7,19 +7,19 @@ import { getTracksByCity, getTracksByVenue } from '@/components/courses/schedule
 import { getVenuesByCity } from '@/data/venues';
 import { breadcrumbJsonLd, venueJsonLd } from '@/lib/jsonLd';
 
-// 高雄有兩間教室：週二 24steps（新興區）、週四 Social hub（三民區）
+// 高雄週二、週四都在 Social hub（三民區）
 const venues = getVenuesByCity('kaohsiung');
 const tracks = getTracksByCity('kaohsiung');
 
 export const metadata: Metadata = {
   title: '高雄 Bachata 課程・拉丁社交舞教室',
   description:
-    'Baila’more 高雄教室每週二在新興區的 24steps 開 Salsa 與課後 Pratica 練習，每週四在三民區大昌二路的 Social hub 開 Bachata。零基礎可上、不需自備舞伴，週四課後還有 mini social 可以練習。台南、高雄共用同一張課卡。',
+    'Baila’more 高雄教室在三民區大昌二路的 Social hub，每週二開 Salsa 與課後 Pratica 練習，每週四開 Bachata。零基礎可上、不需自備舞伴，週四課後還有 mini social 可以練習。台南、高雄共用同一張課卡。',
   alternates: { canonical: '/location/kaohsiung' },
   openGraph: {
     title: "高雄 Bachata 課程・拉丁社交舞教室 | Baila'more",
     description:
-      '高雄每週二（新興區 24steps）Salsa 與課後 Pratica 練習、每週四（三民區 Social hub）Bachata 雙人舞課程。零基礎、無舞伴都可以報名。',
+      '高雄三民區 Social hub，每週二 Salsa 與課後 Pratica 練習、每週四 Bachata 雙人舞課程。零基礎、無舞伴都可以報名。',
     url: '/location/kaohsiung',
     images: [
       {
@@ -48,14 +48,14 @@ export default function KaohsiungLocationPage() {
       <VenueDetail
         venues={venues}
         tracks={tracks}
-        eyebrow="高雄據點・24steps・Social hub"
+        eyebrow="高雄據點・Social hub"
         title="高雄拉丁舞課程"
         subtitle="每週二 Salsa・每週四 Bachata"
-        intro="Baila’more 高雄有兩間教室：每週二晚上在新興區的 24steps 上 Salsa，課後有 Pratica 練習時間，每週四晚上在三民區的 Social hub 上 Bachata。零基礎、沒有舞伴都可以直接來上課。"
+        intro="Baila’more 高雄教室在三民區的 Social hub：每週二晚上是 Salsa，課後有 Pratica 練習時間，每週四晚上是 Bachata。零基礎、沒有舞伴都可以直接來上課。"
         photo={{
           src: '/images/kaohsiung.jpg',
           alt: 'Baila’more 高雄教室 Social hub 的木地板舞蹈教室',
-          caption: '高雄週四上課的場地——Social hub 的木地板舞蹈教室',
+          caption: '高雄週二、週四上課的場地——Social hub 的木地板舞蹈教室',
         }}
         notes={[
           {
@@ -76,7 +76,7 @@ export default function KaohsiungLocationPage() {
           {
             question: 'mini social 是什麼？',
             answer:
-              '週四在 Social hub 課後 21:30 起的自由練習時間，放音樂、大家互相邀舞。學過的東西在這裡跳過一輪才會真的變成自己的。週二 24steps 沒有 mini social。',
+              '週四在 Social hub 課後 21:30 起的自由練習時間，放音樂、大家互相邀舞。學過的東西在這裡跳過一輪才會真的變成自己的。週二課後是 Pratica 練習時間，沒有 mini social。',
           },
         ]}
       />

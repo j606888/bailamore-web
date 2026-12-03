@@ -4,12 +4,12 @@
 // 對本地 SEO（Google 需要一致的 NAP：名稱／地址／電話）是直接扣分項，故集中於此。
 // 全站一律使用「台南市」而非「臺南市」——Google 會把兩者視為不同字串。
 //
-// 「城市」與「教室」是兩件事：一個城市可以有好幾間教室（高雄有 Social hub 與 24steps），
+// 「城市」與「教室」是兩件事：一個城市可以有好幾間教室（目前台南、高雄各一間），
 // 但據點頁一個城市只有一頁（/location/tainan、/location/kaohsiung），
 // 同城市的教室都列在那一頁、各自用 #<venue.slug> 當錨點。
 
 export type CitySlug = 'tainan' | 'kaohsiung';
-export type VenueSlug = 'tainan' | 'kaohsiung-social-hub' | 'kaohsiung-24steps';
+export type VenueSlug = 'tainan' | 'kaohsiung-social-hub';
 
 export interface Venue {
   slug: VenueSlug;
@@ -86,25 +86,7 @@ export const VENUES: Venue[] = [
     mapEmbedSrc: mapEmbed(22.6402888, 120.332118),
     mapLink: 'https://maps.app.goo.gl/1b6UAa2iVqdRhyNS9',
     navNote: '教室在 Social hub 的 3 樓之 2，導航直接搜尋「Social hub」即可。',
-    trackIds: ['kaohsiung-thu'],
-  },
-  {
-    slug: 'kaohsiung-24steps',
-    citySlug: 'kaohsiung',
-    city: '高雄市',
-    district: '新興區',
-    cityEn: 'KAOHSIUNG',
-    name: "Baila'more 高雄教室・24steps",
-    shortName: '24steps',
-    streetAddress: '仁智街304之3號3樓',
-    postalCode: '800',
-    addressFull: '800 高雄市新興區仁智街 304 之 3 號 3 樓',
-    // 座標取自 Google 地圖上「24 steps」商家位置放置的圖釘
-    geo: { lat: 22.6230093, lng: 120.3021045 },
-    mapEmbedSrc: mapEmbed(22.6230093, 120.3021045),
-    mapLink: 'https://maps.app.goo.gl/2QFtsTbWmrsPPp6D9',
-    navNote: '教室在 3 樓，導航搜尋「24 steps」（Google 地圖上的名稱中間有空格）或直接輸入地址即可。',
-    trackIds: ['kaohsiung-tue'],
+    trackIds: ['kaohsiung-tue', 'kaohsiung-thu'],
   },
 ];
 

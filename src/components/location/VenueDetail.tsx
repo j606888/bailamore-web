@@ -7,7 +7,7 @@ import { LINKS } from '@/constants/links';
 import { getVenue, type Venue } from '@/data/venues';
 import { PRICE_PLANS, type Track } from '@/components/courses/schedule/data';
 
-// 台南／高雄兩個據點頁共用的版面。一個城市可能有好幾間教室（高雄：Social hub、24steps），
+// 台南／高雄兩個據點頁共用的版面。一個城市可能有好幾間教室，
 // 每間教室各一組「地址 + 地圖」，用 venue.slug 當錨點（venuePath() 連到這裡）。
 // 順序固定為：標題 → 場地照片 → 找路內容 → 地址地圖 → 課表 → 小須知 → 報名，
 // 讓「地點在哪」最快被看到，說明性的文字往後放。

@@ -264,7 +264,7 @@ export const MONTHS: MonthConfig[] = [
       17: [{ theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' }],
       19: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       22: [{ theme: 'tainanSun', trackId: 'tainan-sun', cancelled: true }],
-      // ★ 高雄這場 Salsa 體驗課在 Social hub，不在週二固定的 24steps（說明在 kaohsiung-tue 課卡）
+      // ★ 高雄這場 Salsa 體驗課在 Social hub，不在當時週二用的 24steps（說明在這個月的圖例）
       24: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課★', cellBg: 'bg-[#1f7377]' },
@@ -377,7 +377,7 @@ export const MONTHS: MonthConfig[] = [
         group: 'event',
         citySlug: 'tainan',
       },
-      { theme: 'kaohsiungTue', title: '週二・24steps', desc: 'Salsa LV1・Pratica・19:30–21:30' },
+      { theme: 'kaohsiungTue', title: '週二・Social hub', desc: 'Salsa LV1・Pratica・19:30–21:30' },
       {
         theme: 'kaohsiungThu',
         title: '週四・Social hub',
@@ -513,7 +513,7 @@ export const TRACKS: Track[] = [
     sessionLabelEn: 'TUESDAY',
     dayZh: '週二',
     badge: 'Salsa LV1 12/1 開課',
-    badgeNote: '11 月先上兩場 Salsa 體驗課：11/10 在 24steps、11/24 在 Social hub',
+    badgeNote: '週二、週四都在 Social hub 上課',
     dance: 'Salsa',
     danceNote: 'Salsa LV1・Pratica',
     calendarLabel: 'Salsa',
@@ -525,7 +525,7 @@ export const TRACKS: Track[] = [
     datesTitle: '場次',
     dates: [
       { label: '11/10', note: 'Salsa 體驗課' },
-      { label: '11/24', note: '體驗課★Social hub' },
+      { label: '11/24', note: 'Salsa 體驗課' },
       { label: '12/1', note: 'LV1 開課' },
       { label: '12/8' },
       { label: '12/15' },
@@ -533,7 +533,7 @@ export const TRACKS: Track[] = [
       { label: '12/29' },
     ],
     walkIn: true,
-    venueSlug: 'kaohsiung-24steps',
+    venueSlug: 'kaohsiung-social-hub',
     pricePlanId: 'card-plan',
     priceSummary: '課卡 6 堂 $2000・單堂 $400',
   },
@@ -687,6 +687,14 @@ export interface EnrollEvent {
 
 const KAOHSIUNG_TRIAL_FORM =
   'https://docs.google.com/forms/d/e/1FAIpQLSegflVSfuc2llsPhdfoWaKh57dSTafoa1WwLG-PyivXiyXXQg/viewform';
+
+// 高雄以前週二用的場地，2026/12 起不再使用（週二、週四都在 Social hub）。
+// 只給已經辦完的活動留紀錄，新活動不要用。
+const FORMER_24STEPS: ExternalVenue = {
+  name: '24steps',
+  addressFull: '800 高雄市新興區仁智街 304 之 3 號 3 樓',
+  mapLink: 'https://maps.app.goo.gl/2QFtsTbWmrsPPp6D9',
+};
 
 export const EVENTS: EnrollEvent[] = [
   {
@@ -855,7 +863,7 @@ export const EVENTS: EnrollEvent[] = [
     weekdayEn: 'THU',
     startTime: '19:30',
     endTime: '20:30',
-    venueSlug: 'kaohsiung-24steps',
+    externalVenue: FORMER_24STEPS,
     price: 100,
     priceNote: '體驗價 $100',
     // 高雄體驗課共用同一張表單，填表時再選場次
@@ -873,7 +881,7 @@ export const EVENTS: EnrollEvent[] = [
     weekdayEn: 'TUE',
     startTime: '20:30',
     endTime: '21:30',
-    venueSlug: 'kaohsiung-24steps',
+    externalVenue: FORMER_24STEPS,
     price: 100,
     priceNote: '體驗價 $100',
     // 高雄體驗課共用同一張表單，填表時再選場次

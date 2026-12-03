@@ -28,7 +28,7 @@ function isCitySlug(value: string | null): value is CitySlug {
   return CITIES.some((c) => c.slug === value);
 }
 
-// 課卡 tab 依星期排，週日放最後（跟全站文案「週二、週四、週日」一致）
+// 課卡 tab 依星期排，週日放最後（跟全站文案「週二、週日」一致）
 const WEEKDAY_ORDER = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
 function tracksInCity(citySlug: CitySlug) {
