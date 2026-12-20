@@ -58,7 +58,7 @@ function PlanSection({ plan }: { plan: PricePlan }) {
       {/* note */}
       {plan.note && (
         <div className="bg-[#EAF5F4] px-5 py-3 md:px-6">
-          <p className="text-sm text-[#2d3a5e]">{plan.note}</p>
+          <p className="whitespace-pre-line text-sm text-[#2d3a5e]">{plan.note}</p>
         </div>
       )}
     </section>

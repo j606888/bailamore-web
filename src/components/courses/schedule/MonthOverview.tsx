@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { THEMES, TRACKS, type LegendItem, type MonthView } from './data';
 
@@ -16,7 +16,7 @@ function cellLines(label: string | undefined, trackId: string | undefined): stri
   return text ? text.split('・') : [];
 }
 
-// 品牌抬頭（BAILA'MORE / 2026 SCHEDULE）不在這裡，它固定在 MonthCarousel 上方、不隨月份切換。
+// 品牌抬頭（BAILA'MORE / 2026 SCHEDULE）不在這裡，它固定在 MonthCarousel 上方，只有年份跟著目前那一頁的月份走（跨年時 12 月是 2026、1 月是 2027）。
 // config 是已經依城市過濾過的 MonthView（見 data.ts 的 getMonthForCity），一天最多一個 highlight。
 // onSelectTrack：由 ScheduleBoard 傳入，讓月曆格子改成「切到該課表 tab 再捲過去」。
 // 沒帶這個 prop 時（或 JS 還沒載入）維持原本的 #anchor 連結行為。
@@ -28,6 +28,18 @@ export default function MonthOverview({
   onSelectTrack?: (trackId: string) => void;
 }) {
   const { year, month, titleEn, titleZh, highlights, legend } = config;
+
+  // 已經過去的日子一律灰掉，今天加外框。頁面是預先產生的靜態 HTML，
+  // 跟 TrackCard 一樣掛載後才用瀏覽器當下的日期算，避免 hydration mismatch。
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    const now = new Date();
+    setToday(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+  }, []);
+  const dayTime = (day: number) => new Date(year, month - 1, day).getTime();
+  const isPastDay = (day: number) => !!today && dayTime(day) < today.getTime();
+  const isToday = (day: number) => !!today && dayTime(day) === today.getTime();
+  const TODAY_RING = 'ring-2 ring-[#3a1d17] ring-offset-1 md:ring-offset-2';
 
   const firstWeekday = new Date(year, month - 1, 1).getDay(); // 0 = 週日
   const daysInMonth = new Date(year, month, 0).getDate();
@@ -68,14 +80,17 @@ export default function MonthOverview({
             if (day === null) return <div key={`b-${idx}`} />;
             const hl = highlights[day];
             const weekday = idx % 7;
-            const dayInk = weekday === 0 || weekday === 6 ? WEEKEND : INK;
+            const past = isPastDay(day);
+            const todayRing = isToday(day) && TODAY_RING;
+            const dayInk = past ? 'text-gray-300' : weekday === 0 || weekday === 6 ? WEEKEND : INK;
             if (!hl || hl.cancelled) {
               return (
                 <div
                   key={day}
                   className={cn(
-                    'flex aspect-square flex-col items-center justify-center font-poppins text-base font-bold leading-tight md:text-xl',
-                    dayInk
+                    'flex aspect-square flex-col items-center justify-center rounded-xl font-poppins text-base font-bold leading-tight md:text-xl',
+                    dayInk,
+                    todayRing
                   )}
                 >
                   {day}
@@ -86,7 +101,12 @@ export default function MonthOverview({
               );
             }
             const theme = THEMES[hl.theme];
-            const cellClass = `flex aspect-square flex-col items-center justify-center rounded-xl text-white shadow-sm ${hl.cellBg ?? theme.highlightCell}`;
+            // 已經過去的課：統一灰色，不用再看它的顏色
+            const cellClass = cn(
+              'flex aspect-square flex-col items-center justify-center rounded-xl',
+              past ? 'bg-gray-200 text-gray-400' : cn('text-white shadow-sm', hl.cellBg ?? theme.highlightCell),
+              todayRing
+            );
             // 每個上課日都標教什麼（課卡的 calendarLabel）；體驗課、PARTY 用 label 蓋掉
             const lines = cellLines(hl.label, hl.trackId);
             const content = (
@@ -139,20 +159,45 @@ export default function MonthOverview({
           窄窄的右欄標題一直斷行，左欄下面卻空一大塊。 */}
       <div className="mt-6 flex flex-col gap-6">
         <LegendColumn title="固定課程" items={legend.filter((item) => item.group !== 'event')} />
-        <LegendColumn title="活動" items={legend.filter((item) => item.group === 'event')} />
+        <LegendColumn
+          title="活動"
+          items={legend.filter((item) => item.group === 'event')}
+          isDone={(item) => isEventDone(item, year, today)}
+        />
       </div>
     </section>
   );
 }
 
-function LegendColumn({ title, items }: { title: string; items: LegendItem[] }) {
+/**
+ * 活動圖例辦完了沒：從標題開頭的日期判斷（'12/12（六）…'、'11/10・11/17（二）…' 取最後一天）。
+ * 標題開頭沒有日期的一律當成還沒辦完。
+ */
+function isEventDone(item: LegendItem, year: number, today: Date | null): boolean {
+  if (!today) return false;
+  const head = item.title.split('（')[0];
+  const dates = [...head.matchAll(/(\d{1,2})\/(\d{1,2})/g)];
+  const last = dates[dates.length - 1];
+  if (!last) return false;
+  return new Date(year, Number(last[1]) - 1, Number(last[2])).getTime() < today.getTime();
+}
+
+function LegendColumn({
+  title,
+  items,
+  isDone,
+}: {
+  title: string;
+  items: LegendItem[];
+  isDone?: (item: LegendItem) => boolean;
+}) {
   if (items.length === 0) return null;
   return (
     <div>
       <p className="mb-3 text-sm font-bold tracking-widest text-[#8a7d79]">{title}</p>
       <div className="grid gap-3 md:grid-cols-2 md:gap-x-6 md:gap-y-4">
         {items.map((item) => (
-          <div key={item.title} className="flex gap-2.5">
+          <div key={item.title} className={cn('flex gap-2.5', isDone?.(item) && 'opacity-40 grayscale')}>
             <span
               className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', THEMES[item.theme].legendDot)}
             />

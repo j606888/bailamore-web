@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import { LINKS } from '@/constants/links'
 import Image from 'next/image';
 import IGIcon from '@/components/icons/IGIcon';
@@ -26,7 +28,15 @@ const MORE_LINKS = [
   { name: '兩年回顧', href: '/journey' },
 ];
 
+/** 目前在這一頁（含子頁，例如 /teachers/xxx、/location/tainan）就算 active */
+function isActivePath(pathname: string, href: string): boolean {
+  if (!href.startsWith('/')) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 const Navbar = () => {
+  const pathname = usePathname() ?? '';
+  const isMoreActive = MORE_LINKS.some((link) => isActivePath(pathname, link.href));
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -71,15 +81,26 @@ const Navbar = () => {
           </div>
 
           <div className="hidden lg:flex lg:items-center lg:space-x-4">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-              >
-                {link.name}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const active = isActivePath(pathname, link.href);
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'relative px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200',
+                    // 目前這一頁：品牌綠字＋底線
+                    'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition-colors',
+                    active
+                      ? 'text-teal-700 font-bold after:bg-teal-600'
+                      : 'text-gray-600 hover:text-gray-900 after:bg-transparent'
+                  )}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
             {/* 滑鼠移入或點擊都會展開；group-hover 讓桌機不用點，state 讓觸控平板也打得開 */}
             <div className="relative group" onMouseLeave={() => setIsMoreOpen(false)}>
               <button
@@ -87,7 +108,13 @@ const Navbar = () => {
                 onClick={() => setIsMoreOpen((open) => !open)}
                 aria-expanded={isMoreOpen}
                 aria-haspopup="true"
-                className="flex items-center gap-1 text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer"
+                className={cn(
+                  'relative flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer',
+                  'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full',
+                  isMoreActive
+                    ? 'text-teal-700 font-bold after:bg-teal-600'
+                    : 'text-gray-600 hover:text-gray-900 after:bg-transparent'
+                )}
               >
                 {MORE_LABEL}
                 <ChevronDown className="w-4 h-4 transition-transform duration-200 group-hover:rotate-180" />
@@ -101,7 +128,13 @@ const Navbar = () => {
                       key={link.name}
                       href={link.href}
                       onClick={() => setIsMoreOpen(false)}
-                      className="block px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      aria-current={isActivePath(pathname, link.href) ? 'page' : undefined}
+                      className={cn(
+                        'block px-4 py-2 text-sm hover:bg-gray-50',
+                        isActivePath(pathname, link.href)
+                          ? 'font-bold text-teal-700'
+                          : 'text-gray-600 hover:text-gray-900'
+                      )}
                     >
                       {link.name}
                     </Link>
@@ -138,7 +171,14 @@ const Navbar = () => {
             <Link
               key={link.name}
               href={link.href}
-              className={`block px-1 py-2 text-base border-b border-gray-100 text-gray-800`}
+              aria-current={isActivePath(pathname, link.href) ? 'page' : undefined}
+              // 手機選單：目前這一頁淡綠底＋綠字
+              className={cn(
+                'block rounded-md border-b border-gray-100 px-2 py-2 text-base',
+                isActivePath(pathname, link.href)
+                  ? 'bg-teal-50 font-bold text-teal-700'
+                  : 'text-gray-800'
+              )}
               onClick={() => setIsMenuOpen(false)}
             >
               {link.name}
@@ -147,7 +187,16 @@ const Navbar = () => {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-3 text-sm text-gray-500">
             <span className="text-xs text-gray-400">{MORE_LABEL}</span>
             {MORE_LINKS.map((link) => (
-              <Link key={link.name} href={link.href} className="hover:text-gray-800" onClick={() => setIsMenuOpen(false)}>
+              <Link
+                key={link.name}
+                href={link.href}
+                aria-current={isActivePath(pathname, link.href) ? 'page' : undefined}
+                className={cn(
+                  'hover:text-gray-800',
+                  isActivePath(pathname, link.href) && 'font-bold text-teal-700 underline underline-offset-4'
+                )}
+                onClick={() => setIsMenuOpen(false)}
+              >
                 {link.name}
               </Link>
             ))}

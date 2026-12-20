@@ -38,7 +38,7 @@ export default function TrackCard({ track }: { track: Track }) {
     <section
       id={track.id}
       className={cn(
-        'relative w-full scroll-mt-20 overflow-hidden rounded-3xl p-5 shadow-sm md:p-8',
+        'relative w-full scroll-mt-36 overflow-hidden rounded-3xl p-5 shadow-sm md:p-8',
         theme.pageFrom
       )}
     >

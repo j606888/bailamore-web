@@ -114,8 +114,9 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
   return (
     <div className="bg-white">
       <div className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-8 md:gap-10 md:px-6 md:py-12">
-        {/* 城市切換 */}
-        <div className="flex flex-col gap-3">
+        {/* 城市切換：往下滑時黏在導覽列（h-16）下面，隨時看得到現在是哪個城市。
+            sticky 要放在整欄的直屬子層，包在小 div 裡的話滑過那個 div 就會跟著離開。 */}
+        <div className="sticky top-16 z-40 -mx-4 -mb-5 bg-white/95 px-4 py-2 backdrop-blur md:-mx-6 md:-mb-7 md:px-6">
           <div
             role="tablist"
             aria-label="城市"
@@ -142,6 +143,8 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
               );
             })}
           </div>
+        </div>
+        <div>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 md:text-sm">
             <span aria-hidden>📍</span>
             <span>
