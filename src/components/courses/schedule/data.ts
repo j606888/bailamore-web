@@ -343,10 +343,10 @@ export const MONTHS: MonthConfig[] = [
       24: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       // Legends 拉丁之夜，只在台南的月曆出現（時間、地點尚未確定）
       26: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
-      // 台南週二新一期 12/29 開課（12/29–1/26 五堂）
+      // 台南週二新一期 12/29 開課（12/29–1/26 五堂）；高雄這天 20:30 是 Salsa 體驗課（深一階）
       29: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課', cellBg: 'bg-[#1f7377]' },
       ],
       // 12/31 跨年舞會在高雄 Social hub，報名見 EVENTS 的 kaohsiung-newyear-party-1231
       31: [{ theme: 'party', label: 'PARTY', citySlug: 'kaohsiung' }],
@@ -382,6 +382,12 @@ export const MONTHS: MonthConfig[] = [
         citySlug: 'tainan',
       },
       { theme: 'kaohsiungTue', title: '週二・Social hub', desc: 'Salsa LV1・Pratica・19:30–21:30' },
+      {
+        theme: 'kaohsiungTue',
+        title: '12/29（二）Salsa 體驗課',
+        desc: '20:30–22:00・零基礎、沒有舞伴都可以來',
+        group: 'event',
+      },
       {
         theme: 'kaohsiungThu',
         title: '週四・Social hub',
@@ -619,7 +625,7 @@ export const TRACKS: Track[] = [
       { label: '12/8' },
       { label: '12/15' },
       { label: '12/22' },
-      { label: '12/29' },
+      { label: '12/29', note: '體驗課' },
       { label: '1/5', note: '體驗課', year: 2027 },
       { label: '1/12', note: 'LV2 開始', year: 2027 },
       { label: '1/19', year: 2027 },
