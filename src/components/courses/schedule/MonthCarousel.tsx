@@ -127,7 +127,7 @@ export default function MonthCarousel({
             BAILA&apos;MORE
           </p>
           <p className="font-poppins text-xs font-medium tracking-[0.3em] text-gray-500 md:text-sm">
-            {months[0]?.year} SCHEDULE
+            {(months[activeIndex] ?? months[0])?.year} SCHEDULE
           </p>
         </div>
 

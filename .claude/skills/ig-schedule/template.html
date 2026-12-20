@@ -31,8 +31,9 @@
   .cell small { font-family: 'Poppins','Noto Sans TC',sans-serif; font-size: 15px; font-weight: 700; margin-top: 5px; text-align: center; line-height: 1.2; opacity: .96; }
   .cell.off small { color: #b0a5a2; font-weight: 600; }
 
-  .legend { margin-top: 28px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 36px; }
-  .legend.single { grid-template-columns: 1fr; }
+  /* 固定課程在上、活動在下，各組裡排兩欄（跟網站課表的圖例同一套排法） */
+  .legend { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .legend .grp { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
   .lh { font-size: 22px; font-weight: 700; color: #8a7d79; letter-spacing: .1em; margin-bottom: 14px; }
   .li { display: flex; gap: 14px; margin-bottom: 14px; }
   .li .dot { width: 16px; height: 16px; border-radius: 50%; margin-top: 13px; flex: none; }
@@ -73,6 +74,7 @@
   .chip.off .w { background: #b9b3ad !important; }
   .chip.off .dd { color: #a8a3a0; text-decoration: line-through; text-decoration-thickness: 3px; }
   .chip.off .nt { color: #a8a3a0; }
+  .addr > div > div + div { margin-top: 6px; }
   .addr { margin-top: 0; font-size: 24px; font-weight: 600; color: #3e4058; display: flex; gap: 10px; align-items: center; }
   .smark { position: absolute; right: 70px; bottom: 38px; width: 76px; height: 76px; z-index: 2; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,.10); }
   .smark svg { position: absolute; width: 82.6px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
@@ -128,9 +130,9 @@ if (idx === 0) {
       <div class="cal-head zh">${['日','一','二','三','四','五','六'].map((x, i) => `<div class="${i % 6 === 0 ? 'we' : ''}">${x}</div>`).join('')}</div>
       <div class="cal-grid">${cells}</div>
     </div>
-    <div class="legend${city.events.length ? '' : ' single'}">
-      <div><div class="lh zh">固定課程・${city.zh}</div>${city.fixed.map(item).join('')}</div>
-      ${city.events.length ? `<div><div class="lh zh">活動</div>${city.events.map(item).join('')}</div>` : ''}
+    <div class="legend">
+      <div><div class="lh zh">固定課程・${city.zh}</div><div class="grp">${city.fixed.map(item).join('')}</div></div>
+      ${city.events.length ? `<div><div class="lh zh">活動</div><div class="grp">${city.events.map(item).join('')}</div></div>` : ''}
     </div>
   </div>`;
 } else {
@@ -154,7 +156,7 @@ if (idx === 0) {
     <div class="dates">${tr.dates.map(([d, note, off]) =>
       `<div class="chip${off ? ' off' : ''}"><div class="w" style="background:${t.accent}">${tr.w}</div><div class="dd">${d}</div><div class="nt zh" style="color:${off ? '' : t.accent}">${note || ''}</div></div>`).join('')}</div>
     </div>
-    <div class="addr zh">📍 ${tr.venue}</div>
+    <div class="addr zh"><div>${[].concat(tr.venue).map(v => `<div>📍 ${v}</div>`).join("")}</div></div>
     <div class="smark">${SMARK.replace('#009689', t.accent)}</div>
   </div>`;
 }
