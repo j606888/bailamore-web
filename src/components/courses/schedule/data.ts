@@ -407,7 +407,7 @@ export const MONTHS: MonthConfig[] = [
     month: 1,
     titleEn: 'JANUARY',
     titleZh: '一月',
-    // 台南週日只有 1/10、1/17、1/31（1/3、1/24 沒排）；台南週二新一期 12/29–1/26。
+    // 台南週日只有 1/17、1/31（1/3、1/24 沒排，1/10 老師去台北上課）；台南週二新一期 12/29–1/26。
     // 高雄週二 1/5 是 Salsa LV1 + Bachata 體驗課，1/12 起每週二 Salsa LV2・LV1；週四 1/7 起升 Bachata LV2。
     highlights: {
       // 1/5 高雄週二 20:30 是 Bachata 體驗課（深一階）
@@ -418,7 +418,6 @@ export const MONTHS: MonthConfig[] = [
       7: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       // 1/9 台南舞會、1/16 Legends 拉丁之夜（每月第三個週六），只在台南的月曆出現；地點、報名確定後再加進 EVENTS
       9: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
-      10: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       12: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
@@ -541,8 +540,7 @@ export const TRACKS: Track[] = [
       { label: '11/22', cancelled: true },
       { label: '11/29' },
       { label: '12/20' },
-      // 一月只有這三天有課（1/3、1/24 沒排）
-      { label: '1/10', year: 2027 },
+      // 一月只有這兩天有課（1/3、1/24 沒排，1/10 老師去台北上課）
       { label: '1/17', year: 2027 },
       { label: '1/31', year: 2027 },
     ],
