@@ -786,6 +786,10 @@ export interface EnrollEvent {
   bannerText?: string; // 有填就是「主打活動」：辦完之前首頁公告條與 Hero 會改推這一場
 }
 
+// 台南週二 Bachata 12/29 這一期的報名表（Lv2、1-2 共用同一張，填表時選班、選方案、付款）
+const TAINAN_TUE_1229_FORM =
+  'https://docs.google.com/forms/d/1N-R2i_BlhEQOOA2v1d9v8KqkLlvfv4TWJsORiJdi9aE/viewform';
+
 const KAOHSIUNG_TRIAL_FORM =
   'https://docs.google.com/forms/d/e/1FAIpQLSegflVSfuc2llsPhdfoWaKh57dSTafoa1WwLG-PyivXiyXXQg/viewform';
 
@@ -919,9 +923,7 @@ export const EVENTS: EnrollEvent[] = [
     venueSlug: 'tainan',
     price: 1600,
     priceNote: '整期 5 堂 $1600・單堂 $400',
-    // 不用報名表：enrollUrl 留空，卡片按鈕是私訊粉專
-    enrollUrl: '',
-    enrollPending: '不用填報名表，私訊我們就能報名',
+    enrollUrl: TAINAN_TUE_1229_FORM,
   },
   {
     id: 'tainan-bachata-12-1229',
@@ -938,8 +940,7 @@ export const EVENTS: EnrollEvent[] = [
     venueSlug: 'tainan',
     price: 1600,
     priceNote: '整期 5 堂 $1600・單堂 $400',
-    enrollUrl: '',
-    enrollPending: '不用填報名表，私訊我們就能報名',
+    enrollUrl: TAINAN_TUE_1229_FORM,
   },
   {
     id: 'tainan-salsa-trial-1220',
@@ -1240,7 +1241,7 @@ export const PRICE_PLANS: PricePlan[] = [
     ],
     // 「直接來」只限台南週日與高雄；台南週二 Lv1 要先私訊報名
     // 換行分成兩行顯示（PricingBoard 用 whitespace-pre-line）
-    note: '效期半年・台南高雄共用・可插班\n台南週二請先私訊報名，其他直接來上',
+    note: '效期半年・台南高雄共用・可插班\n台南週二請先填表報名，其他直接來上',
   },
   {
     id: 'tuesday-plan',
@@ -1249,7 +1250,7 @@ export const PRICE_PLANS: PricePlan[] = [
     tiers: [
       {
         title: 'Lv2・1-2',
-        subtitle: '12/29 起・私訊報名',
+        subtitle: '12/29 起・填表報名',
         options: [
           { name: '整期 5 堂', price: 1600 },
           { name: '單堂', price: 400 },
