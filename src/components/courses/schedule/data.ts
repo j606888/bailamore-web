@@ -425,7 +425,7 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課', cellBg: 'bg-[#1f7377]' },
       ],
       7: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
-      // 1/9 台南舞會、1/16 Legends 拉丁之夜（每月第三個週六），只在台南的月曆出現；地點、報名確定後再加進 EVENTS
+      // 1/9 台南舞會、1/16 Legends 拉丁之夜（每月第三個週六），只在台南的月曆出現；細節見 EVENTS
       9: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       10: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       12: [
@@ -454,7 +454,11 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
       ],
       // Dominican Bachata 專攻班（Workshop + Mini Social）在台南，報名見 EVENTS 的 tainan-dominican-bachata-0130
-      30: [{ theme: 'party', label: '專攻班', citySlug: 'tainan' }],
+      // 高雄同一天是 Social hub 舞會，時間、費用還沒公布
+      30: [
+        { theme: 'party', label: '專攻班', citySlug: 'tainan' },
+        { theme: 'party', label: 'PARTY', citySlug: 'kaohsiung' },
+      ],
       31: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
     },
     legend: [
@@ -507,6 +511,13 @@ export const MONTHS: MonthConfig[] = [
         title: '1/5（二）Bachata 體驗課',
         desc: '21:00–22:00・零基礎、沒有舞伴都可以來',
         group: 'event',
+      },
+      {
+        theme: 'party',
+        title: '1/30（六）Social hub 舞會',
+        desc: '活動細節敬請期待',
+        group: 'event',
+        citySlug: 'kaohsiung',
       },
     ],
   },
@@ -1200,6 +1211,21 @@ export const EVENTS: EnrollEvent[] = [
     startTime: '21:00',
     endTime: '24:00',
     citySlug: 'tainan',
+    enrollUrl: '',
+  },
+  {
+    // 時間、費用、報名都還沒公布：只出現在課表頁的「其他活動」
+    id: 'kaohsiung-party-0130',
+    kind: 'workshop',
+    kindLabel: '舞會',
+    theme: 'party',
+    danceStyle: 'Party',
+    title: 'Social hub 舞會',
+    note: '活動細節敬請期待。',
+    year: 2027,
+    dateLabel: '1/30',
+    weekdayEn: 'SAT',
+    venueSlug: 'kaohsiung-social-hub',
     enrollUrl: '',
   },
   {
