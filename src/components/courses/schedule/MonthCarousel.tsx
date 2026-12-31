@@ -14,9 +14,11 @@ import type { MonthView } from './data';
 export default function MonthCarousel({
   months,
   onSelectTrack,
+  onSelectEvent,
 }: {
   months: MonthView[];
   onSelectTrack?: (trackId: string) => void;
+  onSelectEvent?: (eventId: string) => void;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -173,7 +175,11 @@ export default function MonthCarousel({
             key={`${month.year}-${month.month}`}
             className="w-full min-w-0 shrink-0 snap-start snap-always"
           >
-            <MonthOverview config={month} onSelectTrack={onSelectTrack} />
+            <MonthOverview
+              config={month}
+              onSelectTrack={onSelectTrack}
+              onSelectEvent={onSelectEvent}
+            />
           </div>
         ))}
       </div>

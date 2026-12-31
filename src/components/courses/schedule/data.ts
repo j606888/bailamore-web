@@ -156,8 +156,11 @@ export interface Highlight {
   cancelled?: boolean; // 停課：格子不上色，日期下方灰字「停課」（城市由 trackId 決定）
 }
 
+// 網站月曆下方只顯示小標記（色點＋一行短字，見 getMonthMarks）；title / desc 的細節給 IG 課表圖用，
+// 網站上的細節在課卡與「其他活動」分頁（EVENTS）。
 export interface LegendItem {
   theme: ThemeKey;
+  mark?: string; // 小標記的字：'週二・Bachata'。沒填就用 title
   title: string; // '週二・Bachata' / '11/7（六）亡靈節 Party'（城市已經選了，不用再標）
   desc: string; // 一行：固定課程寫「課名・時間」，活動寫一句說明
   // 'event' 放在右欄「活動」，其餘放左欄「固定課程」
@@ -177,6 +180,7 @@ export interface MonthConfig {
 
 /** 某一個城市看到的月曆：一天最多一個 highlight，圖例與註腳也只剩該城市的。 */
 export interface MonthView {
+  citySlug: CitySlug;
   year: number;
   month: number;
   titleEn: string;
@@ -223,11 +227,12 @@ export const MONTHS: MonthConfig[] = [
       29: [{ theme: 'tainanThu', label: 'Salsa', citySlug: 'tainan' }],
     },
     legend: [
-      { theme: 'tainanTue', title: '週二', desc: 'Bachata 1-3・1-2' },
-      { theme: 'tainanThu', title: '週四', desc: 'Salsa 1-1', citySlug: 'tainan' },
-      { theme: 'kaohsiungTue', title: '週二・24steps', desc: 'Salsa LV1・Kizomba 體驗課' },
+      { theme: 'tainanTue', mark: '週二・Bachata', title: '週二', desc: 'Bachata 1-3・1-2' },
+      { theme: 'tainanThu', mark: '週四・Salsa', title: '週四', desc: 'Salsa 1-1', citySlug: 'tainan' },
+      { theme: 'kaohsiungTue', mark: '週二・Salsa / Kizomba', title: '週二・24steps', desc: 'Salsa LV1・Kizomba 體驗課' },
       {
         theme: 'kaohsiungThu',
+        mark: '週四・Bachata',
         title: '週四・Social hub',
         desc: 'Bachata 體驗課★・Bachata training・mini social',
       },
@@ -291,6 +296,7 @@ export const MONTHS: MonthConfig[] = [
       },
       {
         theme: 'kaohsiungThu',
+        mark: '週四・Bachata',
         title: '週四・Social hub',
         desc: 'Bachata LV1 / Bachata training / mini social・19:30–23:00',
       },
@@ -302,6 +308,7 @@ export const MONTHS: MonthConfig[] = [
       },
       {
         theme: 'kaohsiungTue',
+        mark: '週二・Salsa 體驗課',
         title: '11/10・11/24（二）Salsa 體驗課',
         desc: '11/10 在 24steps・11/24 在 Social hub★',
         group: 'event',
@@ -381,7 +388,7 @@ export const MONTHS: MonthConfig[] = [
         group: 'event',
         citySlug: 'tainan',
       },
-      { theme: 'kaohsiungTue', title: '週二・Social hub', desc: 'Salsa LV1・Pratica・19:30–21:30' },
+      { theme: 'kaohsiungTue', mark: '週二・Salsa', title: '週二・Social hub', desc: 'Salsa LV1・Pratica・19:30–21:30' },
       {
         theme: 'kaohsiungTue',
         title: '12/29（二）Salsa 體驗課',
@@ -390,6 +397,7 @@ export const MONTHS: MonthConfig[] = [
       },
       {
         theme: 'kaohsiungThu',
+        mark: '週四・Bachata',
         title: '週四・Social hub',
         desc: 'Bachata LV1 / Bachata Training / Mini Social・19:30–23:00',
       },
@@ -474,6 +482,7 @@ export const MONTHS: MonthConfig[] = [
       },
       {
         theme: 'tainanThu',
+        mark: '週四・Salsa 體驗課',
         title: '1/21・1/28（四）Salsa 體驗課',
         desc: '21:00–22:00・零基礎、沒有舞伴都可以來',
         group: 'event',
@@ -486,9 +495,10 @@ export const MONTHS: MonthConfig[] = [
         group: 'event',
         citySlug: 'tainan',
       },
-      { theme: 'kaohsiungTue', title: '週二・Social hub', desc: 'Salsa LV1 / Bachata LV1（1/12 起）・19:30–21:30' },
+      { theme: 'kaohsiungTue', mark: '週二・Salsa / Bachata', title: '週二・Social hub', desc: 'Salsa LV1 / Bachata LV1（1/12 起）・19:30–21:30' },
       {
         theme: 'kaohsiungThu',
+        mark: '週四・Bachata',
         title: '週四・Social hub',
         desc: 'Bachata LV2 / Bachata Foundation（1/14 起）/ Mini Social・19:30–23:00',
       },
@@ -755,6 +765,7 @@ export function getMonthForCity(month: MonthConfig, citySlug: CitySlug): MonthVi
     item.citySlug ? item.citySlug === citySlug : themeInCity(item.theme, citySlug)
   );
   return {
+    citySlug,
     year: month.year,
     month: month.month,
     titleEn: month.titleEn,
@@ -764,7 +775,28 @@ export function getMonthForCity(month: MonthConfig, citySlug: CitySlug): MonthVi
   };
 }
 
-// ---- 報名活動（報名頁 /enroll 的三個區塊）----
+/**
+ * 月曆下方的小標記：每個顏色一個。固定課程全列；活動只補上還沒出現過的顏色
+ * （例如台南週四只有體驗課），紫色（派對、Workshop）統一叫「其他活動」。
+ */
+export function getMonthMarks(legend: LegendItem[]): { theme: ThemeKey; text: string }[] {
+  const marks: { theme: ThemeKey; text: string }[] = [];
+  const sorted = [
+    ...legend.filter((item) => item.group !== 'event' && item.theme !== 'party'),
+    ...legend.filter((item) => item.group === 'event' && item.theme !== 'party'),
+    ...legend.filter((item) => item.theme === 'party'),
+  ];
+  for (const item of sorted) {
+    if (marks.some((m) => m.theme === item.theme)) continue;
+    marks.push({
+      theme: item.theme,
+      text: item.theme === 'party' ? '其他活動' : (item.mark ?? item.title),
+    });
+  }
+  return marks;
+}
+
+// ---- 報名活動（報名頁 /enroll、課表頁「其他活動」分頁）----
 //
 // 一場活動一筆。體驗課、新開的課程、客座 Workshop／Party 都放這裡，
 // 跟課表共用同一份 THEMES 與 MONTH.year，兩邊的顏色與年份不會走鐘。
@@ -794,9 +826,12 @@ export interface EnrollEvent {
   year?: number; // 預設 MONTH.year；跨年場次才要填
   dateLabel: string; // '9/24'
   endDateLabel?: string; // 跨天活動的最後一天
+  separateDates?: boolean; // dateLabel、endDateLabel 是兩場各自獨立的日期（1/19、1/26），不是一段期間
   weekdayEn: string; // 'THU'（日期章上緣）
   startTime?: string; // '19:30'
   endTime?: string; // '21:00'
+  citySlug?: CitySlug; // 沒填 venueSlug（外借場地、地點未定）時要自己標城市；都沒有就兩個城市都顯示
+  poster?: string; // 海報（直式 4:5），放 public/events/，例如 '/events/tainan-bachata-trial-0119.jpg'；沒填就顯示日期色塊
   venueSlug?: VenueSlug; // 我們自己的據點
   externalVenue?: ExternalVenue; // 外借場地（與 venueSlug 二擇一）
   price?: number; // 有數字才輸出 JSON-LD 的 offers
@@ -1008,6 +1043,7 @@ export const EVENTS: EnrollEvent[] = [
     weekdayEn: 'THU',
     startTime: '19:30',
     endTime: '20:30',
+    citySlug: 'kaohsiung',
     externalVenue: FORMER_24STEPS,
     price: 100,
     priceNote: '體驗價 $100',
@@ -1026,6 +1062,7 @@ export const EVENTS: EnrollEvent[] = [
     weekdayEn: 'TUE',
     startTime: '20:30',
     endTime: '21:30',
+    citySlug: 'kaohsiung',
     externalVenue: FORMER_24STEPS,
     price: 100,
     priceNote: '體驗價 $100',
@@ -1044,6 +1081,7 @@ export const EVENTS: EnrollEvent[] = [
     weekdayEn: 'SAT',
     startTime: '14:00',
     endTime: '23:00',
+    citySlug: 'tainan',
     // 場地是外借的文創園區，不是我們的教室。全站一律寫「台南」不寫「臺南」。
     externalVenue: {
       name: '台南文化創意產業園區',
@@ -1085,8 +1123,9 @@ export const EVENTS: EnrollEvent[] = [
     startTime: '21:00',
     endTime: '22:00',
     venueSlug: 'kaohsiung-social-hub',
-    // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
+    // TODO: 費用確定後補 priceNote
     enrollUrl: '',
+    enrollPending: '私訊我們就能報名',
   },
   {
     // 1/21、1/28 兩場
@@ -1095,16 +1134,20 @@ export const EVENTS: EnrollEvent[] = [
     theme: 'tainanThu',
     danceStyle: 'Salsa',
     title: '台南 Salsa 體驗課',
-    note: '零基礎、沒有舞伴都可以來。',
+    note: '零基礎、沒有舞伴都可以來。兩堂內容一樣，選一天或兩天都來都可以。22:00–22:30 是練習時間，當天現場繳費。',
     year: 2027,
     dateLabel: '1/21',
     endDateLabel: '1/28',
+    separateDates: true,
     weekdayEn: 'THU',
     startTime: '21:00',
     endTime: '22:00',
     venueSlug: 'tainan',
-    // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
+    price: 200,
+    priceNote: '每堂單人 $200・雙人 $300',
+    // TODO: 報名表發布後填入 enrollUrl，並刪掉 enrollPending；海報好了填 poster
     enrollUrl: '',
+    enrollPending: '報名表即將開放，想先預約可以私訊我們',
   },
   {
     // 1/19、1/26 兩場
@@ -1113,15 +1156,52 @@ export const EVENTS: EnrollEvent[] = [
     theme: 'tainanTue',
     danceStyle: 'Bachata',
     title: '台南 Bachata 體驗課',
-    note: '零基礎、沒有舞伴都可以來。',
+    note: '零基礎、沒有舞伴都可以來。兩堂內容一樣，選一天或兩天都來都可以。22:00–22:30 是練習時間，當天現場繳費。',
     year: 2027,
     dateLabel: '1/19',
     endDateLabel: '1/26',
+    separateDates: true,
     weekdayEn: 'TUE',
     startTime: '21:00',
     endTime: '22:00',
     venueSlug: 'tainan',
-    // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
+    price: 200,
+    priceNote: '每堂單人 $200・雙人 $300',
+    // TODO: 報名表發布後填入 enrollUrl，並刪掉 enrollPending；海報好了填 poster
+    enrollUrl: '',
+    enrollPending: '報名表即將開放，想先預約可以私訊我們',
+  },
+  {
+    // 地點、費用、報名都還沒公布：只出現在課表頁的「其他活動」，報名頁不顯示
+    id: 'tainan-party-0109',
+    kind: 'workshop',
+    kindLabel: '舞會',
+    theme: 'party',
+    danceStyle: 'Party',
+    title: '台南舞會',
+    note: '活動細節敬請期待。',
+    year: 2027,
+    dateLabel: '1/9',
+    weekdayEn: 'SAT',
+    startTime: '18:30',
+    endTime: '23:00',
+    citySlug: 'tainan',
+    enrollUrl: '',
+  },
+  {
+    id: 'tainan-legends-0116',
+    kind: 'workshop',
+    kindLabel: '舞會',
+    theme: 'party',
+    danceStyle: 'Party',
+    title: 'Legends 拉丁之夜',
+    note: '活動細節敬請期待。',
+    year: 2027,
+    dateLabel: '1/16',
+    weekdayEn: 'SAT',
+    startTime: '21:00',
+    endTime: '24:00',
+    citySlug: 'tainan',
     enrollUrl: '',
   },
   {
@@ -1175,11 +1255,40 @@ function eventSortKey(event: EnrollEvent): number {
  */
 export function getUpcomingEvents(
   kind: EventKind,
-  now: Date = new Date()
+  now: Date = new Date(),
+  citySlug?: CitySlug
 ): EnrollEvent[] {
-  return EVENTS.filter((event) => event.kind === kind && isOpen(event, now)).sort(
-    (a, b) => eventSortKey(a) - eventSortKey(b)
-  );
+  return EVENTS.filter(
+    (event) =>
+      event.kind === kind && isOpen(event, now) && (!citySlug || isEventInCity(event, citySlug))
+  ).sort((a, b) => eventSortKey(a) - eventSortKey(b));
+}
+
+/** 活動屬於哪個城市：自己標的優先，其次看據點；都沒有就兩個城市都顯示（跟 highlight 同一套規則）。 */
+export function getEventCity(event: EnrollEvent): CitySlug | undefined {
+  return event.citySlug ?? (event.venueSlug && getVenue(event.venueSlug).citySlug);
+}
+
+function isEventInCity(event: EnrollEvent, citySlug: CitySlug): boolean {
+  const city = getEventCity(event);
+  return !city || city === citySlug;
+}
+
+/**
+ * 課表頁「其他活動」分頁：某城市還沒辦完的體驗課、舞會、Workshop，依日期排序。
+ * 跟報名頁不同，還沒開放報名的也列（卡片上寫「報名資訊即將公布」）。
+ */
+export function getCityActivities(citySlug: CitySlug, now: Date): EnrollEvent[] {
+  return EVENTS.filter(
+    (event) => event.kind !== 'course' && isEventInCity(event, citySlug) && !isOver(event, now)
+  ).sort((a, b) => eventSortKey(a) - eventSortKey(b));
+}
+
+/** 這場活動是不是在這一天（月曆格子點了要跳到哪張活動卡）。 */
+export function isEventOn(event: EnrollEvent, year: number, month: number, day: number): boolean {
+  if (getEventYear(event) !== year) return false;
+  const label = `${month}/${day}`;
+  return event.dateLabel === label || event.endDateLabel === label;
 }
 
 /**
@@ -1201,12 +1310,17 @@ export function getOpenEvent(id: string, now: Date = new Date()): EnrollEvent | 
 /** 卡片要不要顯示：表單已開或有填 enrollPending，而且還沒辦完（跨天活動要等最後一天過完）。 */
 function isOpen(event: EnrollEvent, now: Date): boolean {
   if (!event.enrollUrl && !event.enrollPending) return false;
+  return !isOver(event, now);
+}
+
+/** 辦完了沒（跨天活動、兩場的體驗課都看最後一天）。 */
+function isOver(event: EnrollEvent, now: Date): boolean {
   const lastDay = event.endDateLabel ?? event.dateLabel;
   // 跨年的活動（12/29–1/26）：結束月份比開始月份小，結束日算隔年
   const startMonth = Number(event.dateLabel.split('/')[0]);
   const endMonth = Number(lastDay.split('/')[0]);
   const endYear = getEventYear(event) + (endMonth < startMonth ? 1 : 0);
-  return !isPast(lastDay, endYear, now);
+  return isPast(lastDay, endYear, now);
 }
 
 /**
