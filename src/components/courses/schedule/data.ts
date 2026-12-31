@@ -407,8 +407,9 @@ export const MONTHS: MonthConfig[] = [
     month: 1,
     titleEn: 'JANUARY',
     titleZh: '一月',
-    // 台南週日只有 1/10、1/17、1/31（1/3、1/24 沒排）；台南週二新一期 12/29–1/26，1/19 課後 21:00 有 Bachata 體驗課。
-    // 高雄週二 1/5 是 Salsa LV1 + Bachata 體驗課，1/12 起每週二 Salsa LV2・LV1；週四 1/7 起升 Bachata LV2。
+    // 台南週日只有 1/10、1/17、1/31（1/3、1/24 沒排）；台南週二新一期 12/29–1/26，1/19、1/26 課後 21:00 有 Bachata 體驗課；1/21、1/28（四）21:00 有 Salsa 體驗課。
+    // 高雄週二 19:30 整個月都是 Salsa LV1；1/5 21:00 是 Bachata 體驗課，1/12 起 20:30 開全新的 Bachata LV1。
+    // 高雄週四 1/7 起升 Bachata LV2；20:30 那堂 1/7 還是 Bachata Training，1/14 起改成 Bachata Foundation。
     highlights: {
       // 1/5 高雄週二 21:00 是 Bachata 體驗課（深一階）
       5: [
@@ -421,22 +422,29 @@ export const MONTHS: MonthConfig[] = [
       10: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       12: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: 'Salsa・Bachata' },
       ],
       14: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       16: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       17: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
-      // 1/19 台南 Lv2 照常，21:00 加開 Bachata 體驗課（深一階）
+      // 1/19、1/26 台南 Lv2 照常，21:00 加開 Bachata 體驗課（深一階）
       19: [
         { theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: 'Salsa・Bachata' },
       ],
-      21: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      // 1/21、1/28 台南加開 Salsa 體驗課（台南週四沒有常態課、沒有 track，用 label + citySlug 標）
+      21: [
+        { theme: 'tainanThu', label: '體驗課', citySlug: 'tainan' },
+        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
+      ],
       26: [
-        { theme: 'tainanTue', trackId: 'tainan-tue' },
-        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
+        { theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' },
+        { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: 'Salsa・Bachata' },
       ],
-      28: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
+      28: [
+        { theme: 'tainanThu', label: '體驗課', citySlug: 'tainan' },
+        { theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' },
+      ],
       // Dominican Bachata 專攻班（Workshop + Mini Social）在台南，報名見 EVENTS 的 tainan-dominican-bachata-0130
       30: [{ theme: 'party', label: '專攻班', citySlug: 'tainan' }],
       31: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
@@ -460,9 +468,16 @@ export const MONTHS: MonthConfig[] = [
       },
       {
         theme: 'tainanTue',
-        title: '1/19（二）Bachata 體驗課',
+        title: '1/19・1/26（二）Bachata 體驗課',
         desc: '21:00–22:00・零基礎、沒有舞伴都可以來',
         group: 'event',
+      },
+      {
+        theme: 'tainanThu',
+        title: '1/21・1/28（四）Salsa 體驗課',
+        desc: '21:00–22:00・零基礎、沒有舞伴都可以來',
+        group: 'event',
+        citySlug: 'tainan',
       },
       {
         theme: 'party',
@@ -471,11 +486,11 @@ export const MONTHS: MonthConfig[] = [
         group: 'event',
         citySlug: 'tainan',
       },
-      { theme: 'kaohsiungTue', title: '週二・Social hub', desc: 'Salsa LV2 / LV1・19:30–21:30' },
+      { theme: 'kaohsiungTue', title: '週二・Social hub', desc: 'Salsa LV1 / Bachata LV1（1/12 起）・19:30–21:30' },
       {
         theme: 'kaohsiungThu',
         title: '週四・Social hub',
-        desc: 'Bachata LV2 / Bachata Training / Mini Social・19:30–23:00',
+        desc: 'Bachata LV2 / Bachata Foundation（1/14 起）/ Mini Social・19:30–23:00',
       },
       {
         theme: 'kaohsiungTue',
@@ -595,7 +610,7 @@ export const TRACKS: Track[] = [
       { label: '1/5', year: 2027 },
       { label: '1/12', year: 2027 },
       { label: '1/19', note: '加開體驗課', year: 2027 },
-      { label: '1/26', year: 2027 },
+      { label: '1/26', note: '加開體驗課', year: 2027 },
     ],
     // 11/10、11/17 的體驗課拆成小卡放在課卡裡。
     // 同一時段給舊生的進度班不上官網，只在學生群組公告。
@@ -611,16 +626,17 @@ export const TRACKS: Track[] = [
     cityZh: '高雄教室',
     sessionLabelEn: 'TUESDAY',
     dayZh: '週二',
-    badge: 'Salsa LV2 1/12 起・LV1 新班預計同天開',
+    badge: 'Bachata LV1 全新開班 1/12 起',
     badgeNote: '週二、週四都在 Social hub 上課',
-    dance: 'Salsa',
-    danceNote: 'Salsa LV2・LV1',
+    dance: 'Salsa & Bachata',
+    danceNote: 'Salsa LV1・Bachata LV1',
+    // 12 月只有 Salsa；1/12 起兩種舞，月曆格子用 highlight 的 label 蓋掉
     calendarLabel: 'Salsa',
     tabLabel: '週二・高雄',
-    // 時段寫 1/12 起每週二的安排；12 月與 1/5 的時段見 notes
+    // 時段寫 1/12 起每週二的安排；1/5 的 20:30 還沒開 Bachata LV1，21:00 是 Bachata 體驗課（見場次的註記）
     slots: [
-      { time: '19:30–20:30', title: 'Salsa LV2' },
-      { time: '20:30–21:30', title: 'Salsa LV1', note: '新班預計開班' },
+      { time: '19:30–20:30', title: 'Salsa LV1', note: 'Sean + Matilda' },
+      { time: '20:30–21:30', title: 'Bachata LV1', note: 'Sean + Serena・1/12 起新開班' },
     ],
     datesTitle: '場次',
     dates: [
@@ -631,8 +647,8 @@ export const TRACKS: Track[] = [
       { label: '12/15' },
       { label: '12/22' },
       { label: '12/29', note: '體驗課' },
-      { label: '1/5', note: '體驗課', year: 2027 },
-      { label: '1/12', note: 'LV2 開始', year: 2027 },
+      { label: '1/5', note: 'Salsa＋體驗課', year: 2027 },
+      { label: '1/12', note: 'Bachata 開課', year: 2027 },
       { label: '1/19', year: 2027 },
       { label: '1/26', year: 2027 },
     ],
@@ -649,14 +665,14 @@ export const TRACKS: Track[] = [
     sessionLabelEn: 'THURSDAY',
     dayZh: '週四',
     badge: 'Bachata LV2 1/7 起',
-    badgeNote: '每週四 Bachata 課，課後接 Bachata training 與 mini social；12 月上的是 LV1，1/7 起升 LV2',
+    badgeNote: '每週四 Bachata 課，課後接 Bachata Foundation 與 Mini Social；20:30 那堂 1/7 還是 Bachata Training，1/14 起改成 Foundation',
     dance: 'Bachata',
-    danceNote: 'Bachata LV2・training・mini social',
+    danceNote: 'Bachata LV2・Foundation・Mini Social',
     calendarLabel: 'Bachata',
     tabLabel: '週四・高雄',
     slots: [
-      { time: '19:30–20:30', title: 'Bachata LV2' },
-      { time: '20:30–21:30', title: 'Bachata Training' },
+      { time: '19:30–20:30', title: 'Bachata LV2', note: 'Sean + Serena' },
+      { time: '20:30–21:30', title: 'Bachata Foundation', note: 'Adonis + Joyce・1/14 起' },
       { time: '21:30–23:00', title: 'Mini Social' },
     ],
     datesTitle: '場次',
@@ -670,7 +686,7 @@ export const TRACKS: Track[] = [
       { label: '12/17' },
       { label: '12/24' },
       { label: '1/7', note: 'LV2 開始', year: 2027 },
-      { label: '1/14', year: 2027 },
+      { label: '1/14', note: 'Foundation 開始', year: 2027 },
       { label: '1/21', year: 2027 },
       { label: '1/28', year: 2027 },
     ],
@@ -1073,6 +1089,25 @@ export const EVENTS: EnrollEvent[] = [
     enrollUrl: '',
   },
   {
+    // 1/21、1/28 兩場
+    id: 'tainan-salsa-trial-0121',
+    kind: 'trial',
+    theme: 'tainanThu',
+    danceStyle: 'Salsa',
+    title: '台南 Salsa 體驗課',
+    note: '零基礎、沒有舞伴都可以來。',
+    year: 2027,
+    dateLabel: '1/21',
+    endDateLabel: '1/28',
+    weekdayEn: 'THU',
+    startTime: '21:00',
+    endTime: '22:00',
+    venueSlug: 'tainan',
+    // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
+    enrollUrl: '',
+  },
+  {
+    // 1/19、1/26 兩場
     id: 'tainan-bachata-trial-0119',
     kind: 'trial',
     theme: 'tainanTue',
@@ -1081,6 +1116,7 @@ export const EVENTS: EnrollEvent[] = [
     note: '零基礎、沒有舞伴都可以來。',
     year: 2027,
     dateLabel: '1/19',
+    endDateLabel: '1/26',
     weekdayEn: 'TUE',
     startTime: '21:00',
     endTime: '22:00',
@@ -1238,9 +1274,10 @@ export const PRICE_PLANS: PricePlan[] = [
           { name: 'Bachata Lv2', theme: 'tainanTue' },
           { name: 'Body Movement', theme: 'tainanSun' },
           { name: '單人 Salsa', theme: 'tainanSun' },
-          { name: 'Salsa LV1・LV2', theme: 'kaohsiungTue' },
+          { name: 'Salsa LV1', theme: 'kaohsiungTue' },
+          { name: 'Bachata LV1', theme: 'kaohsiungTue' },
           { name: 'Bachata LV2', theme: 'kaohsiungThu' },
-          { name: 'Bachata training', theme: 'kaohsiungThu' },
+          { name: 'Bachata Training・Foundation', theme: 'kaohsiungThu' },
         ],
         options: [
           { name: '課卡 6 堂', price: 2000 },
