@@ -1145,9 +1145,8 @@ export const EVENTS: EnrollEvent[] = [
     venueSlug: 'tainan',
     price: 200,
     priceNote: '每堂單人 $200・雙人 $300',
-    // TODO: 報名表發布後填入 enrollUrl，並刪掉 enrollPending；海報好了填 poster
-    enrollUrl: '',
-    enrollPending: '報名表即將開放，想先預約可以私訊我們',
+    poster: '/events/tainan-salsa-trial-0121.jpg',
+    enrollUrl: 'https://forms.gle/iWTBRuX3UHUtZ65s8',
   },
   {
     // 1/19、1/26 兩場
@@ -1167,9 +1166,8 @@ export const EVENTS: EnrollEvent[] = [
     venueSlug: 'tainan',
     price: 200,
     priceNote: '每堂單人 $200・雙人 $300',
-    // TODO: 報名表發布後填入 enrollUrl，並刪掉 enrollPending；海報好了填 poster
-    enrollUrl: '',
-    enrollPending: '報名表即將開放，想先預約可以私訊我們',
+    poster: '/events/tainan-bachata-trial-0119.jpg',
+    enrollUrl: 'https://forms.gle/GFxMYJfRp9N2v3ok6',
   },
   {
     // 地點、費用、報名都還沒公布：只出現在課表頁的「其他活動」，報名頁不顯示

@@ -184,10 +184,12 @@ export function eventJsonLd(event: EnrollEvent): JsonLd | null {
   const startDate = eventDateIso(event.dateLabel, year, event.startTime);
   if (!startDate) return null;
 
+  // 兩場各自獨立的日期（1/19、1/26）只標第一場，不然搜尋結果會寫成連辦八天
+  const lastLabel = event.separateDates ? undefined : event.endDateLabel;
   const endDate = eventDateIso(
-    event.endDateLabel ?? event.dateLabel,
+    lastLabel ?? event.dateLabel,
     year,
-    event.endDateLabel ? undefined : event.endTime
+    lastLabel ? undefined : event.endTime
   );
 
   // 自己的據點：用 @id 指回據點頁已宣告的 LocalBusiness，不重複寫地址。
