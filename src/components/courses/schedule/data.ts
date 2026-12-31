@@ -407,7 +407,7 @@ export const MONTHS: MonthConfig[] = [
     month: 1,
     titleEn: 'JANUARY',
     titleZh: '一月',
-    // 台南週日只有 1/17、1/31（1/3、1/24 沒排，1/10 老師去台北上課）；台南週二新一期 12/29–1/26。
+    // 台南週日只有 1/10、1/17、1/31（1/3、1/24 沒排）；台南週二新一期 12/29–1/26，1/19 課後 21:00 有 Bachata 體驗課。
     // 高雄週二 1/5 是 Salsa LV1 + Bachata 體驗課，1/12 起每週二 Salsa LV2・LV1；週四 1/7 起升 Bachata LV2。
     highlights: {
       // 1/5 高雄週二 21:00 是 Bachata 體驗課（深一階）
@@ -418,6 +418,7 @@ export const MONTHS: MonthConfig[] = [
       7: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       // 1/9 台南舞會、1/16 Legends 拉丁之夜（每月第三個週六），只在台南的月曆出現；地點、報名確定後再加進 EVENTS
       9: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
+      10: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       12: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
@@ -425,8 +426,9 @@ export const MONTHS: MonthConfig[] = [
       14: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       16: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       17: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
+      // 1/19 台南 Lv2 照常，21:00 加開 Bachata 體驗課（深一階）
       19: [
-        { theme: 'tainanTue', trackId: 'tainan-tue' },
+        { theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
       ],
       21: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
@@ -455,6 +457,12 @@ export const MONTHS: MonthConfig[] = [
         desc: '21:00–24:00・活動細節敬請期待',
         group: 'event',
         citySlug: 'tainan',
+      },
+      {
+        theme: 'tainanTue',
+        title: '1/19（二）Bachata 體驗課',
+        desc: '21:00–22:00・零基礎、沒有舞伴都可以來',
+        group: 'event',
       },
       {
         theme: 'party',
@@ -540,7 +548,8 @@ export const TRACKS: Track[] = [
       { label: '11/22', cancelled: true },
       { label: '11/29' },
       { label: '12/20' },
-      // 一月只有這兩天有課（1/3、1/24 沒排，1/10 老師去台北上課）
+      // 一月只有這三天有課（1/3、1/24 沒排）
+      { label: '1/10', year: 2027 },
       { label: '1/17', year: 2027 },
       { label: '1/31', year: 2027 },
     ],
@@ -585,7 +594,7 @@ export const TRACKS: Track[] = [
       { label: '12/29', note: '新一期開課' },
       { label: '1/5', year: 2027 },
       { label: '1/12', year: 2027 },
-      { label: '1/19', year: 2027 },
+      { label: '1/19', note: '加開體驗課', year: 2027 },
       { label: '1/26', year: 2027 },
     ],
     // 11/10、11/17 的體驗課拆成小卡放在課卡裡。
@@ -1060,6 +1069,22 @@ export const EVENTS: EnrollEvent[] = [
     startTime: '21:00',
     endTime: '22:00',
     venueSlug: 'kaohsiung-social-hub',
+    // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
+    enrollUrl: '',
+  },
+  {
+    id: 'tainan-bachata-trial-0119',
+    kind: 'trial',
+    theme: 'tainanTue',
+    danceStyle: 'Bachata',
+    title: '台南 Bachata 體驗課',
+    note: '零基礎、沒有舞伴都可以來。',
+    year: 2027,
+    dateLabel: '1/19',
+    weekdayEn: 'TUE',
+    startTime: '21:00',
+    endTime: '22:00',
+    venueSlug: 'tainan',
     // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
     enrollUrl: '',
   },
