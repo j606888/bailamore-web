@@ -7,8 +7,12 @@ import { getVenue, getVenuesByCity, type CitySlug } from '@/data/venues';
 import MonthCarousel from './MonthCarousel';
 import MonthOverview from './MonthOverview';
 import TrackCard from './TrackCard';
+import EventCard from '@/components/enroll/EventCard';
 import UpcomingTrackCard from './UpcomingTrackCard';
 import {
+  EVENTS,
+  getCityActivities,
+  getEventCity,
   getMonthForCity,
   getTracksByCity,
   MONTHS,
@@ -23,6 +27,11 @@ const CITIES: { slug: CitySlug; label: string }[] = [
   { slug: 'tainan', label: '台南教室' },
   { slug: 'kaohsiung', label: '高雄教室' },
 ];
+
+// 「其他活動」分頁的 id（跟課卡 id 放在同一個 activeByCity 裡），也是深連結 #events-tainan
+const activitiesTabId = (citySlug: CitySlug) => `events-${citySlug}`;
+// 同一場活動在報名頁的錨點是 event.id，課表頁加前綴區分
+const activityCardId = (eventId: string) => `schedule-${eventId}`;
 
 function isCitySlug(value: string | null): value is CitySlug {
   return CITIES.some((c) => c.slug === value);
@@ -57,6 +66,11 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
   );
   const cityVenues = getVenuesByCity(city);
 
+  // 靜態 HTML 先列這個月起的活動，掛載後用瀏覽器當下時間把辦完的藏起來（同 TrackCard）
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => setNow(new Date()), []);
+  const activitiesSince = now ?? new Date(today.year, today.month - 1, 1);
+
   // 一個城市記一個目前展開的課卡：切回來時還停在剛剛看的那一張。
   const [activeByCity, setActiveByCity] = useState<Record<CitySlug, string>>({
     tainan: tracksInCity('tainan')[0]?.id ?? '',
@@ -88,6 +102,12 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
     if (scroll) setPendingScrollId(trackId);
   }, []);
 
+  const selectActivities = useCallback((citySlug: CitySlug, scrollToId?: string) => {
+    setCity(citySlug);
+    setActiveByCity((prev) => ({ ...prev, [citySlug]: activitiesTabId(citySlug) }));
+    if (scrollToId) setPendingScrollId(scrollToId);
+  }, []);
+
   useEffect(() => {
     if (!pendingScrollId) return;
     document
@@ -101,7 +121,13 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
-    if (TRACKS.some((t) => t.id === hash)) {
+    const activitiesCity = CITIES.find((c) => activitiesTabId(c.slug) === hash);
+    const activity = EVENTS.find((e) => activityCardId(e.id) === hash);
+    if (activitiesCity) {
+      selectActivities(activitiesCity.slug, hash);
+    } else if (activity) {
+      selectActivities(getEventCity(activity) ?? CITIES[0].slug, hash);
+    } else if (TRACKS.some((t) => t.id === hash)) {
       selectTrack(hash, true);
     } else if (UPCOMING_TRACKS.some((t) => t.id === hash)) {
       // 預告卡永遠可見，不用切 tab
@@ -109,7 +135,7 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
         .getElementById(hash)
         ?.scrollIntoView({ behavior: 'auto', block: 'start' });
     }
-  }, [selectTrack]);
+  }, [selectTrack, selectActivities]);
 
   return (
     <div className="bg-white">
@@ -158,6 +184,7 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
         <MonthCarousel
           months={cityMonths}
           onSelectTrack={(trackId) => selectTrack(trackId, true)}
+          onSelectEvent={(eventId) => selectActivities(city, activityCardId(eventId))}
         />
 
         <div className="flex flex-col gap-4">
@@ -185,6 +212,22 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
                 </button>
               );
             })}
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${activitiesTabId(city)}`}
+              aria-selected={activeTrackId === activitiesTabId(city)}
+              aria-controls={activitiesTabId(city)}
+              onClick={() => selectActivities(city)}
+              className={cn(
+                'cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition-colors md:text-base',
+                activeTrackId === activitiesTabId(city)
+                  ? cn('text-white shadow-sm', THEMES.party.accentBg)
+                  : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50'
+              )}
+            >
+              其他活動
+            </button>
           </div>
 
           {TRACKS.map((track) => (
@@ -197,6 +240,30 @@ export default function ScheduleBoard({ today }: { today: YearMonth }) {
               <TrackCard track={track} />
             </div>
           ))}
+
+          {/* 其他活動：體驗課、舞會、Workshop，一場一張卡（海報、時間、費用、報名） */}
+          {CITIES.map((c) => {
+            const activities = getCityActivities(c.slug, activitiesSince);
+            const id = activitiesTabId(c.slug);
+            return (
+              <div
+                key={id}
+                id={id}
+                role="tabpanel"
+                aria-labelledby={`tab-${id}`}
+                className={cn('flex scroll-mt-36 flex-col gap-3', id !== activeTrackId && 'hidden')}
+              >
+                {activities.map((event) => (
+                  <EventCard key={event.id} event={event} anchorId={activityCardId(event.id)} />
+                ))}
+                {activities.length === 0 && (
+                  <p className="rounded-2xl border border-dashed border-gray-200 px-4 py-5 text-sm text-gray-500">
+                    目前沒有排定其他活動，追蹤 Instagram 看最新公告。
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* 預告卡不進 tab，固定留在最下面 */}

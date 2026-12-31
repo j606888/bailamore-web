@@ -1,8 +1,15 @@
 'use client';
 
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { THEMES, TRACKS, type LegendItem, type MonthView } from './data';
+import {
+  getCityActivities,
+  getMonthMarks,
+  isEventOn,
+  THEMES,
+  TRACKS,
+  type MonthView,
+} from './data';
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -19,13 +26,16 @@ function cellLines(label: string | undefined, trackId: string | undefined): stri
 // 品牌抬頭（BAILA'MORE / 2026 SCHEDULE）不在這裡，它固定在 MonthCarousel 上方，只有年份跟著目前那一頁的月份走（跨年時 12 月是 2026、1 月是 2027）。
 // config 是已經依城市過濾過的 MonthView（見 data.ts 的 getMonthForCity），一天最多一個 highlight。
 // onSelectTrack：由 ScheduleBoard 傳入，讓月曆格子改成「切到該課表 tab 再捲過去」。
-// 沒帶這個 prop 時（或 JS 還沒載入）維持原本的 #anchor 連結行為。
+// onSelectEvent：體驗課、派對、Workshop 的格子改成切到「其他活動」分頁的那張卡。
+// 沒帶 onSelectTrack 時（或 JS 還沒載入）維持原本的 #anchor 連結行為。
 export default function MonthOverview({
   config,
   onSelectTrack,
+  onSelectEvent,
 }: {
   config: MonthView;
   onSelectTrack?: (trackId: string) => void;
+  onSelectEvent?: (eventId: string) => void;
 }) {
   const { year, month, titleEn, titleZh, highlights, legend } = config;
 
@@ -40,6 +50,10 @@ export default function MonthOverview({
   const isPastDay = (day: number) => !!today && dayTime(day) < today.getTime();
   const isToday = (day: number) => !!today && dayTime(day) === today.getTime();
   const TODAY_RING = 'ring-2 ring-[#3a1d17] ring-offset-1 md:ring-offset-2';
+
+  // 今天起的活動才有卡片可以跳；掛載前（SSR）先不連
+  const activities = onSelectEvent && today ? getCityActivities(config.citySlug, today) : [];
+  const marks = getMonthMarks(legend);
 
   const firstWeekday = new Date(year, month - 1, 1).getDay(); // 0 = 週日
   const daysInMonth = new Date(year, month, 0).getDate();
@@ -124,7 +138,22 @@ export default function MonthOverview({
                 ))}
               </>
             );
-            // 活動（派對等）沒有對應的 track 卡片，就不做成錨點連結
+            // 標成體驗課／PARTY 的格子（有 label 或沒有 track）先找當天的活動卡
+            const event = activities.find((e) => isEventOn(e, year, month, day));
+            if (event && onSelectEvent && (hl.cellBg || !hl.trackId)) {
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  aria-label={`${month}/${day} ${event.title}`}
+                  onClick={() => onSelectEvent(event.id)}
+                  className={cn(cellClass, 'cursor-pointer transition-transform hover:scale-[1.04]')}
+                >
+                  {content}
+                </button>
+              );
+            }
+            // 沒有 track 也沒有活動卡的格子，就不做成連結
             if (!hl.trackId) {
               return (
                 <div key={day} className={cellClass}>
@@ -154,69 +183,18 @@ export default function MonthOverview({
         </div>
       </div>
 
-      {/* 圖例：固定課程在上、活動在下，各自全寬。
-          電腦版每組裡的項目排成兩欄；不再左右分兩組，否則活動一多，
-          窄窄的右欄標題一直斷行，左欄下面卻空一大塊。 */}
-      <div className="mt-6 flex flex-col gap-6">
-        <LegendColumn title="固定課程" items={legend.filter((item) => item.group !== 'event')} />
-        <LegendColumn
-          title="活動"
-          items={legend.filter((item) => item.group === 'event')}
-          isDone={(item) => isEventDone(item, year, today)}
-        />
-      </div>
-    </section>
-  );
-}
-
-/**
- * 活動圖例辦完了沒：從標題開頭的日期判斷（'12/12（六）…'、'11/10・11/17（二）…' 取最後一天）。
- * 標題開頭沒有日期的一律當成還沒辦完。
- */
-function isEventDone(item: LegendItem, year: number, today: Date | null): boolean {
-  if (!today) return false;
-  const head = item.title.split('（')[0];
-  const dates = [...head.matchAll(/(\d{1,2})\/(\d{1,2})/g)];
-  const last = dates[dates.length - 1];
-  if (!last) return false;
-  return new Date(year, Number(last[1]) - 1, Number(last[2])).getTime() < today.getTime();
-}
-
-function LegendColumn({
-  title,
-  items,
-  isDone,
-}: {
-  title: string;
-  items: LegendItem[];
-  isDone?: (item: LegendItem) => boolean;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <div>
-      <p className="mb-3 text-sm font-bold tracking-widest text-[#8a7d79]">{title}</p>
-      <div className="grid gap-3 md:grid-cols-2 md:gap-x-6 md:gap-y-4">
-        {items.map((item) => (
-          <div key={item.title} className={cn('flex gap-2.5', isDone?.(item) && 'opacity-40 grayscale')}>
+      {/* 小標記：只標顏色代表星期幾、上什麼。時間、費用、報名在下面的課卡與「其他活動」分頁。 */}
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+        {marks.map((mark) => (
+          <li key={mark.theme} className="flex items-center gap-2">
             <span
-              className={cn('mt-1.5 h-3 w-3 shrink-0 rounded-full', THEMES[item.theme].legendDot)}
+              className={cn('h-3 w-3 shrink-0 rounded-full', THEMES[mark.theme].legendDot)}
+              aria-hidden
             />
-            <div>
-              <p className={cn('font-black leading-snug', INK)}>{item.title}</p>
-              {/* 以「・」為單位不斷行，時間「15:00–21:00」才不會被拆成兩行；
-                  太長的段落（例如一串英文課名）照常斷行，免得窄螢幕被撐破 */}
-              <p className="text-sm text-[#5f504b]">
-                {item.desc.split('・').map((part, i) => (
-                  <Fragment key={i}>
-                    {i > 0 && '・'}
-                    <span className={cn(part.length <= 14 && 'whitespace-nowrap')}>{part}</span>
-                  </Fragment>
-                ))}
-              </p>
-            </div>
-          </div>
+            <span className={cn('text-sm font-bold md:text-base', INK)}>{mark.text}</span>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
