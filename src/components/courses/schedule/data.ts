@@ -407,10 +407,10 @@ export const MONTHS: MonthConfig[] = [
     month: 1,
     titleEn: 'JANUARY',
     titleZh: '一月',
-    // 台南週日只有 1/17、1/31（1/3、1/24 沒排，1/10 老師去台北上課）；台南週二新一期 12/29–1/26。
+    // 台南週日只有 1/10、1/17、1/31（1/3、1/24 沒排）；台南週二新一期 12/29–1/26，1/19 課後 21:00 有 Bachata 體驗課。
     // 高雄週二 1/5 是 Salsa LV1 + Bachata 體驗課，1/12 起每週二 Salsa LV2・LV1；週四 1/7 起升 Bachata LV2。
     highlights: {
-      // 1/5 高雄週二 20:30 是 Bachata 體驗課（深一階）
+      // 1/5 高雄週二 21:00 是 Bachata 體驗課（深一階）
       5: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue', label: '體驗課', cellBg: 'bg-[#1f7377]' },
@@ -418,6 +418,7 @@ export const MONTHS: MonthConfig[] = [
       7: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       // 1/9 台南舞會、1/16 Legends 拉丁之夜（每月第三個週六），只在台南的月曆出現；地點、報名確定後再加進 EVENTS
       9: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
+      10: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
       12: [
         { theme: 'tainanTue', trackId: 'tainan-tue' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
@@ -425,8 +426,9 @@ export const MONTHS: MonthConfig[] = [
       14: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
       16: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
       17: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
+      // 1/19 台南 Lv2 照常，21:00 加開 Bachata 體驗課（深一階）
       19: [
-        { theme: 'tainanTue', trackId: 'tainan-tue' },
+        { theme: 'tainanTue', trackId: 'tainan-tue', label: '體驗課', cellBg: 'bg-[#b8741c]' },
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
       ],
       21: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
@@ -435,12 +437,12 @@ export const MONTHS: MonthConfig[] = [
         { theme: 'kaohsiungTue', trackId: 'kaohsiung-tue' },
       ],
       28: [{ theme: 'kaohsiungThu', trackId: 'kaohsiung-thu' }],
-      // Dominican Bachata Workshop + Party 在台南，報名見 EVENTS 的 tainan-dominican-bachata-0130
-      30: [{ theme: 'party', label: 'PARTY', citySlug: 'tainan' }],
+      // Dominican Bachata 專攻班（Workshop + Mini Social）在台南，報名見 EVENTS 的 tainan-dominican-bachata-0130
+      30: [{ theme: 'party', label: '專攻班', citySlug: 'tainan' }],
       31: [{ theme: 'tainanSun', trackId: 'tainan-sun' }],
     },
     legend: [
-      { theme: 'tainanTue', title: '週二・Bachata', desc: 'Lv2 / 1-2・19:30–22:10' },
+      { theme: 'tainanTue', title: '週二・Bachata', desc: 'Lv2・19:30–20:50' },
       { theme: 'tainanSun', title: '週日・Body / Salsa', desc: 'Body Movement / 單人 Salsa・14:00–16:00' },
       {
         theme: 'party',
@@ -457,9 +459,15 @@ export const MONTHS: MonthConfig[] = [
         citySlug: 'tainan',
       },
       {
+        theme: 'tainanTue',
+        title: '1/19（二）Bachata 體驗課',
+        desc: '21:00–22:00・零基礎、沒有舞伴都可以來',
+        group: 'event',
+      },
+      {
         theme: 'party',
-        title: '1/30（六）Dominican Bachata',
-        desc: 'Workshop + Party・活動細節敬請期待',
+        title: '1/30（六）Dominican Bachata 專攻班',
+        desc: 'Tony・Workshop 14:00–17:00・Mini Social 17:00–18:00',
         group: 'event',
         citySlug: 'tainan',
       },
@@ -472,7 +480,7 @@ export const MONTHS: MonthConfig[] = [
       {
         theme: 'kaohsiungTue',
         title: '1/5（二）Bachata 體驗課',
-        desc: '20:30–22:00・零基礎、沒有舞伴都可以來',
+        desc: '21:00–22:00・零基礎、沒有舞伴都可以來',
         group: 'event',
       },
     ],
@@ -540,7 +548,8 @@ export const TRACKS: Track[] = [
       { label: '11/22', cancelled: true },
       { label: '11/29' },
       { label: '12/20' },
-      // 一月只有這兩天有課（1/3、1/24 沒排，1/10 老師去台北上課）
+      // 一月只有這三天有課（1/3、1/24 沒排）
+      { label: '1/10', year: 2027 },
       { label: '1/17', year: 2027 },
       { label: '1/31', year: 2027 },
     ],
@@ -561,18 +570,16 @@ export const TRACKS: Track[] = [
     cityZh: '台南教室',
     sessionLabelEn: 'TUESDAY',
     dayZh: '週二',
-    badge: 'Bachata Lv2・1-2 新一期 12/29 開課',
+    badge: 'Bachata Lv2 新一期 12/29 開課',
     badgeNote: '12/29–1/26 連續五週，之後每期接著開',
     dance: 'Bachata',
-    danceNote: 'Lv2・1-2',
+    danceNote: 'Lv2',
     calendarLabel: 'Bachata',
     tabLabel: '週二・台南',
-    // 時段寫 12/29 起的新一期。上一期的 Lv1 新手班升成 1-2。
+    // 時段寫 12/29 起的新一期。這一期只開 Lv2（原訂 20:50 的 1-2 沒開成）。
     slots: [
       { time: '19:30–20:30', title: 'Bachata Lv2' },
       { time: '20:30–20:50', title: 'Pratica 練習時間', practice: true },
-      { time: '20:50–21:50', title: 'Bachata 1-2' },
-      { time: '21:50–22:10', title: 'Pratica 練習時間', practice: true },
     ],
     datesTitle: '場次',
     dates: [
@@ -587,7 +594,7 @@ export const TRACKS: Track[] = [
       { label: '12/29', note: '新一期開課' },
       { label: '1/5', year: 2027 },
       { label: '1/12', year: 2027 },
-      { label: '1/19', year: 2027 },
+      { label: '1/19', note: '加開體驗課', year: 2027 },
       { label: '1/26', year: 2027 },
     ],
     // 11/10、11/17 的體驗課拆成小卡放在課卡裡。
@@ -786,7 +793,7 @@ export interface EnrollEvent {
   bannerText?: string; // 有填就是「主打活動」：辦完之前首頁公告條與 Hero 會改推這一場
 }
 
-// 台南週二 Bachata 12/29 這一期的報名表（Lv2、1-2 共用同一張，填表時選班、選方案、付款）
+// 台南週二 Bachata 12/29 這一期的報名表（填表時選方案、付款）
 const TAINAN_TUE_1229_FORM =
   'https://docs.google.com/forms/d/1N-R2i_BlhEQOOA2v1d9v8KqkLlvfv4TWJsORiJdi9aE/viewform';
 
@@ -926,23 +933,6 @@ export const EVENTS: EnrollEvent[] = [
     enrollUrl: TAINAN_TUE_1229_FORM,
   },
   {
-    id: 'tainan-bachata-12-1229',
-    kind: 'course',
-    theme: 'tainanTue',
-    danceStyle: 'Bachata',
-    title: '台南週二 Bachata 1-2',
-    note: '接著上一期新手班往下教・20:50 上課、21:50 練習時間・整期可以補課，也能用課卡',
-    dateLabel: '12/29',
-    endDateLabel: '1/26',
-    weekdayEn: 'TUE',
-    startTime: '20:50',
-    endTime: '22:10',
-    venueSlug: 'tainan',
-    price: 1600,
-    priceNote: '整期 5 堂 $1600・單堂 $400',
-    enrollUrl: TAINAN_TUE_1229_FORM,
-  },
-  {
     id: 'tainan-salsa-trial-1220',
     kind: 'trial',
     theme: 'tainanSun',
@@ -1076,9 +1066,25 @@ export const EVENTS: EnrollEvent[] = [
     year: 2027,
     dateLabel: '1/5',
     weekdayEn: 'TUE',
-    startTime: '20:30',
+    startTime: '21:00',
     endTime: '22:00',
     venueSlug: 'kaohsiung-social-hub',
+    // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
+    enrollUrl: '',
+  },
+  {
+    id: 'tainan-bachata-trial-0119',
+    kind: 'trial',
+    theme: 'tainanTue',
+    danceStyle: 'Bachata',
+    title: '台南 Bachata 體驗課',
+    note: '零基礎、沒有舞伴都可以來。',
+    year: 2027,
+    dateLabel: '1/19',
+    weekdayEn: 'TUE',
+    startTime: '21:00',
+    endTime: '22:00',
+    venueSlug: 'tainan',
     // TODO: 費用與報名方式確定後補 priceNote，並填入 enrollUrl（或 enrollPending）才會顯示
     enrollUrl: '',
   },
@@ -1087,14 +1093,17 @@ export const EVENTS: EnrollEvent[] = [
     kind: 'workshop',
     theme: 'party',
     danceStyle: 'Bachata',
-    title: 'Dominican Bachata Workshop + Party',
-    note: '活動細節敬請期待。',
+    title: 'Dominican Bachata 專攻班｜Tony',
+    note: '14:00–17:00 Workshop，17:00–18:00 Mini Social，兩段合併報名。Open Level，剛開始跳、已經跳很久都歡迎。雙人團報每人再折 $100。',
     year: 2027,
     dateLabel: '1/30',
     weekdayEn: 'SAT',
+    startTime: '14:00',
+    endTime: '18:00',
     venueSlug: 'tainan',
-    // TODO: 時間、費用、報名表確定後補上；enrollUrl 空的時候卡片不顯示
-    enrollUrl: '',
+    price: 1200,
+    priceNote: '超早鳥 $1200（到 1/16）・早鳥 $1500（到 1/27）・原價 $1800',
+    enrollUrl: 'https://sd-event.vercel.app/e/i0ib687a',
   },
   {
     id: 'kaohsiung-newyear-party-1231',
@@ -1226,7 +1235,7 @@ export const PRICE_PLANS: PricePlan[] = [
       {
         title: '一張課卡，以下都能上',
         courses: [
-          { name: 'Bachata Lv2・1-2', theme: 'tainanTue' },
+          { name: 'Bachata Lv2', theme: 'tainanTue' },
           { name: 'Body Movement', theme: 'tainanSun' },
           { name: '單人 Salsa', theme: 'tainanSun' },
           { name: 'Salsa LV1・LV2', theme: 'kaohsiungTue' },
@@ -1245,11 +1254,11 @@ export const PRICE_PLANS: PricePlan[] = [
   },
   {
     id: 'tuesday-plan',
-    name: '週二 Bachata Lv2・1-2（台南）',
+    name: '週二 Bachata Lv2（台南）',
     chips: [{ label: '週二・台南', theme: 'tainanTue' }],
     tiers: [
       {
-        title: 'Lv2・1-2',
+        title: 'Lv2',
         subtitle: '12/29 起・填表報名',
         options: [
           { name: '整期 5 堂', price: 1600 },
